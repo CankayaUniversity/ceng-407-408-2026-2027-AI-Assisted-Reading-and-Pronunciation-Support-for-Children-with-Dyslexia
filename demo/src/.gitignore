@@ -1,5 +1,27 @@
+# Python
 .venv/
+venv/
 __pycache__/
 .pytest_cache/
+
+# Node / Vite
+node_modules/
+dist/
+dev-dist/
+
+# Environment files (keep the example)
+.env
+.env.local
+!.env.example
+
+# Audio recordings are never committed (KVKK / child privacy)
+*.wav
+*.webm
+*.mp3
+*.m4a
+*.ogg
+*.mp4
 ornek-sesler/*
 !ornek-sesler/README.md
+frontend/public/sample-audio/*
+!frontend/public/sample-audio/README.md
