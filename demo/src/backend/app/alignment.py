@@ -53,10 +53,21 @@ def _word_result(target: _Token, spoken: str | None, score: float, threshold: fl
     }
 
 
-def _align_block(
-    targets: list[_Token], spoken: list[_Token], threshold: float
+def _dp_align(
+    targets: list[_Token],
+    spoken: list[_Token],
+    threshold: float,
+    omit_gain: float = 0.0,
+    free_tail: bool = False,
 ) -> tuple[list[dict], list[str]]:
-    """Align a non-matching block with DP; return (word results, inserted words)."""
+    """Align targets with spoken tokens by dynamic programming.
+
+    omit_gain: score for skipping a target word. A negative value means a
+        word is only treated as skipped when later words clearly match.
+    free_tail: the spoken tokens may cover only a prefix of the targets
+        (live reading: the rest has simply not been read yet). Unread
+        targets are left out of the result instead of counted as omitted.
+    """
     n, m = len(targets), len(spoken)
     # best[i][j]: best total score aligning targets[:i] with spoken[:j]
     best = [[0.0] * (m + 1) for _ in range(n + 1)]
@@ -68,7 +79,7 @@ def _align_block(
                 continue
             candidates: list[tuple[float, tuple[str, int, float]]] = []
             if i > 0:
-                candidates.append((best[i - 1][j], ("omit", 0, 0.0)))
+                candidates.append((best[i - 1][j] + omit_gain, ("omit", 0, 0.0)))
             if j > 0:
                 candidates.append((best[i][j - 1], ("insert", 0, 0.0)))
             if i > 0:
@@ -82,9 +93,14 @@ def _align_block(
                     candidates.append((best[i - 1][j - k] + gain, ("pair", k, score)))
             best[i][j], back[i][j] = max(candidates, key=lambda c: c[0])
 
+    end_i = n
+    if free_tail:
+        # Smallest prefix with the best score: never consume words without evidence.
+        end_i = max(range(n + 1), key=lambda i: (best[i][m], -i))
+
     words: list[dict] = []
     inserted: list[str] = []
-    i, j = n, m
+    i, j = end_i, m
     while i > 0 or j > 0:
         op, k, score = back[i][j]  # type: ignore[misc]
         if op == "omit":
@@ -132,7 +148,7 @@ def align(target_text: str, transcript: str, threshold: float = DEFAULT_THRESHOL
             for t, s in zip(targets[i1:i2], spoken[j1:j2]):
                 words.append(_word_result(t, s.display, 100.0, threshold))
         else:
-            block_words, block_inserted = _align_block(targets[i1:i2], spoken[j1:j2], threshold)
+            block_words, block_inserted = _dp_align(targets[i1:i2], spoken[j1:j2], threshold)
             words.extend(block_words)
             inserted.extend(block_inserted)
 
@@ -149,3 +165,30 @@ def align(target_text: str, transcript: str, threshold: float = DEFAULT_THRESHOL
             "inserted": len(inserted),
         },
     }
+
+
+# Skipping a word costs about a third of a good match, so a misread word is
+# paired with the current target instead of being explained as a skip.
+SEGMENT_OMIT_GAIN = -0.35
+
+
+def align_segment(
+    expected_text: str, transcript: str, threshold: float = DEFAULT_THRESHOLD
+) -> dict:
+    """Align one spoken segment against the next expected words (live reading).
+
+    ``expected_text`` holds the upcoming words, starting at the child's
+    current position. The segment usually covers only the first few of
+    them. Returns ``consumed`` (how many expected words this segment
+    reached), per-word results with their ``offset`` from the current
+    position, and words that were said in addition.
+    """
+    targets = [_Token(display=tok, norm=normalize_word(tok)) for tok in tokenize(expected_text)]
+    if not targets:
+        raise ValueError("expected_text contains no words")
+    words, inserted = _dp_align(
+        targets, _to_tokens(transcript), threshold, omit_gain=SEGMENT_OMIT_GAIN, free_tail=True
+    )
+    for offset, word in enumerate(words):
+        word["offset"] = offset
+    return {"consumed": len(words), "words": words, "inserted": inserted}

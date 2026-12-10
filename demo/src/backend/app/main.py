@@ -15,9 +15,12 @@ from typing import Annotated, Protocol
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
-from .alignment import DEFAULT_THRESHOLD, align
+from .alignment import DEFAULT_THRESHOLD, align, align_segment
 from .asr import DEFAULT_MODEL_SIZE, Transcription, WhisperTranscriber
+from .syllabifier import syllabify
+from .text_utils import tokenize
 
 logger = logging.getLogger("uvicorn.error")  # shows up in the uvicorn console
 
@@ -94,16 +97,12 @@ def health() -> dict:
     return {"status": "ok"}
 
 
-@app.post("/api/analyze")
-def analyze(
-    audio: Annotated[UploadFile, File(description="Recording (webm or wav)")],
-    target_text: Annotated[str, Form(description="Text the child was asked to read")],
-    transcriber: Annotated[Transcriber, Depends(get_transcriber)],
-    threshold: Annotated[float, Form(ge=0, le=100)] = DEFAULT_THRESHOLD,
-) -> dict:
-    if not target_text.strip():
-        raise HTTPException(status_code=422, detail="Hedef metin boş olamaz.")
+def _transcribe_upload(audio: UploadFile, transcriber: Transcriber) -> Transcription:
+    """Validate an uploaded recording and transcribe it.
 
+    The audio only exists in a temporary file while Whisper reads it; the
+    file is removed in ``finally`` whatever happens (KVKK).
+    """
     content_type = _base_content_type(audio.content_type)
     if content_type not in ALLOWED_CONTENT_TYPES:
         raise HTTPException(status_code=415, detail="Desteklenmeyen ses biçimi.")
@@ -124,7 +123,7 @@ def analyze(
         del data
 
         try:
-            transcription = transcriber.transcribe(tmp_path)
+            return transcriber.transcribe(tmp_path)
         except Exception as exc:  # decoding errors from PyAV, corrupt files, ...
             logger.warning("Transcription failed: %s", type(exc).__name__)
             raise HTTPException(status_code=400, detail="Ses kaydı işlenemedi.") from exc
@@ -132,9 +131,57 @@ def analyze(
         if tmp_path and os.path.exists(tmp_path):
             os.remove(tmp_path)
 
+
+@app.post("/api/analyze")
+def analyze(
+    audio: Annotated[UploadFile, File(description="Recording (webm or wav)")],
+    target_text: Annotated[str, Form(description="Text the child was asked to read")],
+    transcriber: Annotated[Transcriber, Depends(get_transcriber)],
+    threshold: Annotated[float, Form(ge=0, le=100)] = DEFAULT_THRESHOLD,
+) -> dict:
+    """Whole-text mode: compare one full recording with the whole text."""
+    if not target_text.strip():
+        raise HTTPException(status_code=422, detail="Hedef metin boş olamaz.")
+    transcription = _transcribe_upload(audio, transcriber)
     try:
         result = align(target_text, transcription.text, threshold=threshold)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail="Hedef metinde kelime bulunamadı.") from exc
-
     return {"transcript": transcription.text, **result}
+
+
+@app.post("/api/check")
+def check(
+    audio: Annotated[UploadFile, File(description="One spoken segment (wav)")],
+    expected_text: Annotated[
+        str, Form(description="Upcoming words, starting at the child's current word")
+    ],
+    transcriber: Annotated[Transcriber, Depends(get_transcriber)],
+    threshold: Annotated[float, Form(ge=0, le=100)] = DEFAULT_THRESHOLD,
+) -> dict:
+    """Live reading mode: check one short segment against the next words."""
+    if not expected_text.strip():
+        raise HTTPException(status_code=422, detail="Beklenen kelimeler boş olamaz.")
+    transcription = _transcribe_upload(audio, transcriber)
+    try:
+        result = align_segment(expected_text, transcription.text, threshold=threshold)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="Beklenen kelime bulunamadı.") from exc
+    return {"transcript": transcription.text, **result}
+
+
+class SyllabifyRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=5000)
+
+
+@app.post("/api/syllabify")
+def syllabify_text(body: SyllabifyRequest) -> dict:
+    """Split a text into display words and their syllables.
+
+    The frontend uses this word list as the canonical tokenization of a
+    reading text, so live-reading offsets match the backend exactly.
+    """
+    words = [{"target": tok, "syllables": syllabify(tok)} for tok in tokenize(body.text)]
+    if not words:
+        raise HTTPException(status_code=422, detail="Metinde kelime bulunamadı.")
+    return {"words": words}

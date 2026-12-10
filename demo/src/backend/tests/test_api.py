@@ -160,3 +160,60 @@ def test_hallucination_filter(text, expected):
     from app.asr import is_hallucination
 
     assert is_hallucination(text) is expected
+
+
+# ---------- Live reading endpoints ----------
+
+STORY = "Kaplumbağa Tosbik bahçede yavaşça yürüdü."
+
+
+def post_segment(expected=STORY, audio=FAKE_AUDIO, **extra):
+    return client.post(
+        "/api/check",
+        data={"expected_text": expected, **extra},
+        files={"audio": ("parca.wav", audio, "audio/wav")},
+    )
+
+
+def test_check_returns_consumed_words_with_offsets(use_transcriber):
+    use_transcriber(FakeTranscriber("Tosbik bahçede"))
+    body = post_segment().json()
+    assert body["transcript"] == "Tosbik bahçede"
+    assert body["consumed"] == 3
+    assert [(w["offset"], w["status"]) for w in body["words"]] == [
+        (0, "omitted"),
+        (1, "correct"),
+        (2, "correct"),
+    ]
+    assert set(body["words"][0]) == {"offset", "target", "spoken", "status", "score", "syllables"}
+
+
+def test_check_deletes_temp_file(use_transcriber):
+    fake = use_transcriber(FakeTranscriber("kaplumbağa"))
+    assert post_segment().status_code == 200
+    assert fake.file_existed_during_call
+    assert not os.path.exists(fake.seen_path)
+
+
+def test_check_silence_consumes_nothing(use_transcriber):
+    use_transcriber(FakeTranscriber(""))
+    body = post_segment().json()
+    assert body["consumed"] == 0 and body["words"] == []
+
+
+def test_check_rejects_blank_expected_text(use_transcriber):
+    use_transcriber(FakeTranscriber("kedi"))
+    assert post_segment(expected="  ").status_code == 422
+
+
+def test_syllabify_matches_backend_tokenization():
+    body = client.post("/api/syllabify", json={"text": "Kaplumbağa — yürüdü."}).json()
+    assert body["words"] == [
+        {"target": "Kaplumbağa", "syllables": ["Kap", "lum", "ba", "ğa"]},
+        {"target": "yürüdü.", "syllables": ["yü", "rü", "dü"]},
+    ]
+
+
+def test_syllabify_rejects_empty_text():
+    assert client.post("/api/syllabify", json={"text": ""}).status_code == 422
+    assert client.post("/api/syllabify", json={"text": "..."}).status_code == 422
