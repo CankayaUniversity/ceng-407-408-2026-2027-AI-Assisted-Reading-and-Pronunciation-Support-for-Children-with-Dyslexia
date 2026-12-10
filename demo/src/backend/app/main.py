@@ -17,9 +17,9 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Upload
 from fastapi.middleware.cors import CORSMiddleware
 
 from .alignment import DEFAULT_THRESHOLD, align
-from .asr import Transcription, WhisperTranscriber
+from .asr import DEFAULT_MODEL_SIZE, Transcription, WhisperTranscriber
 
-logger = logging.getLogger("okuma_dostum")
+logger = logging.getLogger("uvicorn.error")  # shows up in the uvicorn console
 
 MAX_AUDIO_BYTES = 10 * 1024 * 1024  # 10 MB is several minutes of webm/opus
 ALLOWED_CONTENT_TYPES = {
@@ -55,7 +55,7 @@ class Transcriber(Protocol):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Loading Whisper model...")
+    logger.info("Loading Whisper model '%s'...", DEFAULT_MODEL_SIZE)
     app.state.transcriber = WhisperTranscriber()
     logger.info("Whisper model '%s' ready.", app.state.transcriber.model_size)
     yield

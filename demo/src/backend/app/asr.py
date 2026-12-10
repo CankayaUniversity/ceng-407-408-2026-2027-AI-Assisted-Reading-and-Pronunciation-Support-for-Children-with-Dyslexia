@@ -65,7 +65,15 @@ class WhisperTranscriber:
         from faster_whisper import WhisperModel  # heavy import, keep it lazy
 
         self.model_size = model_size
-        self._model = WhisperModel(model_size, device=device, compute_type=compute_type)
+        try:
+            # Prefer the local cache: startup then works offline (e.g. on demo day)
+            # and does not fail when the network to Hugging Face is flaky.
+            self._model = WhisperModel(
+                model_size, device=device, compute_type=compute_type, local_files_only=True
+            )
+        except Exception:
+            # Not cached yet: download it once (~480 MB for "small").
+            self._model = WhisperModel(model_size, device=device, compute_type=compute_type)
 
     def transcribe(self, audio_path: str) -> Transcription:
         segments, _info = self._model.transcribe(
