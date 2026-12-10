@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnalyzeError, analyzeAudio, extensionFor } from '../api'
 import { findSampleAudio } from '../data/texts'
+import { useMicrophones } from '../hooks/useMicrophones'
 import { useRecorder } from '../hooks/useRecorder'
 import type { AnalysisResult, ReadingText } from '../types'
 
@@ -13,6 +14,7 @@ interface Props {
 export function ReadingScreen({ text, onResult, onBack }: Props) {
   // At the time limit the hook stops by itself and hands over the audio.
   const recorder = useRecorder({ onAutoStop: (blob) => void handleRecording(blob) })
+  const mics = useMicrophones()
   const [analyzing, setAnalyzing] = useState(false)
   const [analyzeError, setAnalyzeError] = useState<string | null>(null)
   const [sampleUrl, setSampleUrl] = useState<string | null>(null)
@@ -28,6 +30,7 @@ export function ReadingScreen({ text, onResult, onBack }: Props) {
   }, [text.id])
 
   const recording = recorder.status === 'recording'
+  const silentTooLong = recording && recorder.seconds >= 3 && !recorder.heardSound
   const busy = analyzing || recorder.status !== 'idle'
 
   async function send(audio: Blob, filename: string) {
@@ -57,7 +60,8 @@ export function ReadingScreen({ text, onResult, onBack }: Props) {
       return
     }
     setAnalyzeError(null)
-    await recorder.start()
+    await recorder.start(mics.selectedId || undefined)
+    void mics.refresh() // device names become visible after permission
   }
 
   async function simulate() {
@@ -99,6 +103,14 @@ export function ReadingScreen({ text, onResult, onBack }: Props) {
             <span>
               Seni dinliyorum… <span aria-hidden="true">{recorder.seconds} sn</span>
             </span>
+            <span className="level" aria-hidden="true">
+              <span className="level-fill" style={{ width: `${Math.round(recorder.level * 100)}%` }} />
+            </span>
+          </div>
+        )}
+        {silentTooLong && (
+          <div className="notice" role="status">
+            <p>Sesini duyamıyorum. Mikrofona yakın okuyalım ya da aşağıdan başka bir mikrofon seçelim.</p>
           </div>
         )}
         {analyzing && (
@@ -129,6 +141,24 @@ export function ReadingScreen({ text, onResult, onBack }: Props) {
           Başka bir hikâye seç
         </button>
       </div>
+
+      {mics.devices.length > 1 && (
+        <label className="mic-select">
+          <span>Mikrofon:</span>
+          <select
+            value={mics.selectedId}
+            onChange={(e) => mics.select(e.target.value)}
+            disabled={busy}
+          >
+            <option value="">Varsayılan</option>
+            {mics.devices.map((d) => (
+              <option key={d.deviceId} value={d.deviceId}>
+                {d.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
     </section>
   )
 }
