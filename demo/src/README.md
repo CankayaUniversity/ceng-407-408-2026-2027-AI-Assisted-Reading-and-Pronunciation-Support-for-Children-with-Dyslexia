@@ -100,4 +100,52 @@ python dene.py ../ornek-sesler/kayit.wav "Kedi dolabın üstüne çıktı."
 
 ## 2. Frontend
 
-_(Bir sonraki adımda eklenecek.)_
+Gereksinim: **Node.js LTS** (20 veya üzeri). Kurulum: Windows'ta `winget install OpenJS.NodeJS.LTS`, macOS'ta `brew install node` veya https://nodejs.org adresinden LTS sürümü. Kurulumdan sonra terminali/VS Code'u yeniden açın.
+
+Backend `http://localhost:8000` adresinde çalışıyor olmalı.
+
+### Windows (PowerShell)
+
+```powershell
+cd demo\src\frontend
+npm install
+copy .env.example .env
+npm run dev
+```
+
+### macOS (Terminal)
+
+```bash
+cd demo/src/frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Tarayıcıda `http://localhost:5173` adresini açın. Mikrofon izni yalnızca `localhost` veya `https` üzerinde çalışır.
+
+- `.env` içindeki `VITE_API_URL` backend adresidir. Değiştirdiyseniz `npm run dev` komutunu yeniden başlatın.
+- Port 5173 sabittir, çünkü backend'in CORS ayarı bu porta göre yapıldı.
+
+### Örnek okuma simülasyonu
+
+`public/sample-audio/` klasörüne metnin kimliğiyle adlandırılmış bir ses dosyası koyun (örneğin `dolap.wav`; ayrıntılar o klasörün README dosyasında). Okuma ekranının köşesinde "Örnek Okuma Simüle Et" butonu çıkar. Buton bu dosyayı gerçek `POST /api/analyze` isteğine gönderir.
+
+### Diğer komutlar
+
+| Komut | Açıklama |
+|---|---|
+| `npm run build` | Tip kontrolü + üretim derlemesi (`dist/`) |
+| `npm run preview` | Derlenmiş sürümü yerelde sunar |
+| `npm run lint` | oxlint ile kod kontrolü |
+
+### Ekranlar
+
+1. **Metin seçimi:** 3 kısa hikâye.
+2. **Okuma:** büyük punto metin, "Okumaya Başla / Bitir" butonu, kayıt göstergesi. Kayıt en fazla 60 saniye sürer.
+3. **Sonuç:** kelimeler renk, ikon ve alt çizgiyle gösterilir:
+   - ✓ yeşil düz çizgi: okundu
+   - ↺ turuncu dalgalı çizgi: birlikte bakalım
+   - ○ gri kesikli çizgi: atlandı
+
+   Turuncu veya gri kelimeye dokunulduğunda renkli heceler görünür. Cihazda Türkçe (tr-TR) ses yüklüyse "Yavaşça dinle" butonu da çıkar.
