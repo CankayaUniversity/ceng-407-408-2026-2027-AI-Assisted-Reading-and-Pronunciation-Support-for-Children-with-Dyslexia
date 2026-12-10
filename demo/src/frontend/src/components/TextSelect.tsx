@@ -17,6 +17,7 @@ export function TextSelect({ onSelect }: Props) {
           <li key={text.id}>
             <button type="button" className="text-card" onClick={() => onSelect(text)}>
               <span className="text-card-title">{text.title}</span>
+              <span className="text-card-focus">Çalışılan harfler: {text.focus}</span>
               <span className="text-card-preview">{text.body.split('.')[0]}…</span>
             </button>
           </li>

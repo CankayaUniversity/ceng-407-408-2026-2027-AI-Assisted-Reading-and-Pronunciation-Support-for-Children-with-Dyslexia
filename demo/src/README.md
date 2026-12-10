@@ -129,7 +129,7 @@ Tarayıcıda `http://localhost:5173` adresini açın. Mikrofon izni yalnızca `l
 
 ### Örnek okuma simülasyonu
 
-`public/sample-audio/` klasörüne metnin kimliğiyle adlandırılmış bir ses dosyası koyun (örneğin `dolap.wav`; ayrıntılar o klasörün README dosyasında). Okuma ekranının köşesinde "Örnek Okuma Simüle Et" butonu çıkar. Buton bu dosyayı gerçek `POST /api/analyze` isteğine gönderir.
+`public/sample-audio/` klasörüne metnin kimliğiyle adlandırılmış bir ses dosyası koyun (örneğin `bal.wav`; ayrıntılar o klasörün README dosyasında). Okuma ekranının köşesinde "Örnek Okuma Simüle Et" butonu çıkar. Buton bu dosyayı gerçek `POST /api/analyze` isteğine gönderir.
 
 ### Diğer komutlar
 

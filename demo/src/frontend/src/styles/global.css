@@ -211,6 +211,17 @@ button {
   color: var(--mint-ink);
 }
 
+.text-card-focus {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--mint-light);
+  color: var(--mint-ink);
+  font-size: 0.85em;
+  font-weight: 500;
+}
+
 .text-card-preview {
   display: block;
   margin-top: 6px;

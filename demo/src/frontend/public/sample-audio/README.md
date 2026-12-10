@@ -6,9 +6,9 @@ Dosya adı, metnin `id` değeriyle aynı olmalı (`src/data/texts.ts`). Uzantı 
 
 | Metin | Dosya adı |
 |---|---|
-| Kaplumbağa Tosbik | `kaplumbaga.wav` |
-| Ayşe'nin Kalemi | `kalem.wav` |
-| Kedi ile Dolap | `dolap.wav` |
+| Dal ile Bal | `bal.wav` |
+| Pınar Pazarda | `pazar.wav` |
+| Ördek Eve Dönüyor | `ordek.wav` |
 
 Bir metnin dosyası yoksa o metinde simülasyon butonu görünmez.
 

@@ -44,4 +44,6 @@ export interface ReadingText {
   id: string
   title: string
   body: string
+  /** The letter group the story practises, shown on the card. */
+  focus: string
 }

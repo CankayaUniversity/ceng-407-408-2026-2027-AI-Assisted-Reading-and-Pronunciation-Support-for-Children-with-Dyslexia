@@ -1,25 +1,31 @@
 import type { ReadingText } from '../types'
 
 /**
- * Short demo texts with words that are often hard for children with
- * dyslexia (b/d and p/b confusion, long words, ğ).
+ * Short demo texts, each built around a letter group that children with
+ * dyslexia often confuse:
+ * - mirror letters b/d, with the minimal pair dal/bal,
+ * - p/b and m/n (similar shape and sound),
+ * - dotted vowels ö/o, ü/u, ı/i and the reversal ev/ve.
  * The id also names the optional simulation audio in public/sample-audio/.
  */
 export const READING_TEXTS: ReadingText[] = [
   {
-    id: 'kaplumbaga',
-    title: 'Kaplumbağa Tosbik',
-    body: 'Kaplumbağa Tosbik bahçede yavaşça yürüdü. Ağacın altında küçük bir kitap buldu.',
+    id: 'bal',
+    title: 'Dal ile Bal',
+    focus: 'b – d',
+    body: 'Bora ile Defne bahçede bir dal buldu. Dalda duran arı onlara bal getirdi.',
   },
   {
-    id: 'kalem',
-    title: "Ayşe'nin Kalemi",
-    body: 'Ayşe kalemine yeni bir silgi taktı. Sonra defterine büyük bir balık çizdi.',
+    id: 'pazar',
+    title: 'Pınar Pazarda',
+    focus: 'p – b, m – n',
+    body: 'Pınar pazardan bir paket mavi boya aldı. Annesi mutfakta nane ve muz yıkadı.',
   },
   {
-    id: 'dolap',
-    title: 'Kedi ile Dolap',
-    body: 'Odada mavi bir dolap vardı. Minik kedi dolabın üstüne çıkıp uyudu.',
+    id: 'ordek',
+    title: 'Ördek Eve Dönüyor',
+    focus: 'ö – o, ü – u, ı – i',
+    body: 'Ördek gölde yüzdü, sonra eve döndü. Kuzu ve köpek onu kapıda sevinçle bekledi.',
   },
 ]
 

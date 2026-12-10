@@ -11,9 +11,9 @@ Bu klasör `dene.py` ile yerel test yapmak içindir. Klasördeki ses dosyaları 
 
 - 3–10 saniye, sessiz ortamda.
 - Bilerek 1–2 hata içersin ki demoda farklı durumlar görünsün. Örneğin:
-  - `dolap` yerine `kalap` deyin (→ substituted)
+  - `bal` yerine `dal`, `boya` yerine `doya` deyin (→ substituted)
   - bir kelimeyi atlayın (→ omitted)
-  - `kaplumbağa` kelimesini `kap-lum-ba-ğa` diye heceleyerek okuyun (→ correct olarak birleşmeli)
+  - `pazardan` kelimesini `pa-zar-dan` diye heceleyerek okuyun (→ correct olarak birleşmeli)
 
 ## Frontend simülasyonu
 
