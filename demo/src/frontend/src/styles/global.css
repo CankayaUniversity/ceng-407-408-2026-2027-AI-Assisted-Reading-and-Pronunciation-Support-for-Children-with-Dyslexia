@@ -535,3 +535,91 @@ button.word[aria-expanded='true'] {
   color: var(--ink);
   font: inherit;
 }
+
+/* ---------- Live reading (word-by-word) ---------- */
+
+.live-text {
+  line-height: 2.2;
+}
+
+.lw {
+  margin: 0;
+  padding: 0.05em 0.25em;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+  transition: background-color 0.15s ease;
+}
+
+.lw:hover {
+  background: var(--cream);
+}
+
+/* Current word: strongest cue, shape + color (not color alone). */
+.lw-current {
+  background: var(--mint-light);
+  color: var(--mint-ink);
+  box-shadow: 0 0 0 3px var(--mint);
+  font-weight: 600;
+}
+
+.lw-current:hover {
+  background: var(--mint-light);
+}
+
+.lw-correct {
+  color: var(--correct-ink);
+  text-decoration: underline solid var(--correct-line);
+}
+
+.lw-retry,
+.lw-practice {
+  background: var(--subst-bg);
+  color: var(--subst-ink);
+  text-decoration: underline wavy var(--subst-line);
+}
+
+.lw-omitted,
+.lw-skipped {
+  background: var(--omit-bg);
+  color: var(--omit-ink);
+  text-decoration: underline dashed var(--omit-line);
+}
+
+.lw-retry.lw-current {
+  background: var(--subst-bg);
+  color: var(--subst-ink);
+  box-shadow: 0 0 0 3px var(--subst-line);
+}
+
+.live-status {
+  min-height: 56px;
+}
+
+.feedback {
+  display: inline-block;
+  margin: 12px 0 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.feedback-praise {
+  background: var(--correct-bg);
+  color: var(--correct-ink);
+}
+
+.feedback-retry,
+.feedback-info {
+  background: var(--subst-bg);
+  color: var(--subst-ink);
+}
+
+.practice-words {
+  margin: 12px 0 0;
+}

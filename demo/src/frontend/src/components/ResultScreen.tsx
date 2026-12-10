@@ -3,9 +3,10 @@ import type { AnalysisResult, ReadingText, WordResult, WordStatus } from '../typ
 import { HintBox } from './HintBox'
 
 interface Props {
-  audioUrl: string
   text: ReadingText
   result: AnalysisResult
+  /** Words misread twice during live reading (FR-A03 practice list). */
+  practice: string[]
   onRetry: () => void
   onBack: () => void
 }
@@ -57,7 +58,7 @@ function Word({
   )
 }
 
-export function ResultScreen({ text, result, audioUrl, onRetry, onBack }: Props) {
+export function ResultScreen({ text, result, practice, onRetry, onBack }: Props) {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const { summary } = result
   const total = result.words.length
@@ -87,7 +88,16 @@ export function ResultScreen({ text, result, audioUrl, onRetry, onBack }: Props)
       </p>
 
       {openIndex !== null && (
-        <HintBox word={result.words[openIndex]} onClose={() => setOpenIndex(null)} />
+        <HintBox
+          syllables={result.words[openIndex].syllables}
+          spoken={result.words[openIndex].spoken}
+          note={
+            result.words[openIndex].status === 'omitted'
+              ? 'Bu kelimeyi birlikte okuyalım.'
+              : undefined
+          }
+          onClose={() => setOpenIndex(null)}
+        />
       )}
 
       <ul className="legend" aria-label="Renklerin anlamı">
@@ -110,13 +120,17 @@ export function ResultScreen({ text, result, audioUrl, onRetry, onBack }: Props)
           {summary.substituted > 0 && <li>↺ {summary.substituted} birlikte bakalım</li>}
           {summary.omitted > 0 && <li>○ {summary.omitted} atlandı</li>}
         </ul>
+        {practice.length > 0 && (
+          <p className="practice-words">
+            Birlikte çalışacağımız kelimeler: <strong>{practice.join(', ')}</strong>
+          </p>
+        )}
         {result.inserted.length > 0 && (
           <p className="extra-words">Metinde olmayan, ekstra duyduklarım: {result.inserted.join(', ')}</p>
         )}
         <details className="transcript">
           <summary>Ne duydum?</summary>
           <p>{result.transcript || '(Ses duyamadım.)'}</p>
-          {audioUrl && <audio className="playback" controls src={audioUrl} />}
         </details>
       </div>
 

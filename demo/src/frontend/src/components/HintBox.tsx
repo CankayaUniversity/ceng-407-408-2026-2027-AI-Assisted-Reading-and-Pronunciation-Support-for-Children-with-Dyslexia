@@ -1,21 +1,36 @@
 import { useEffect, useRef } from 'react'
 import { speakSlowly, useTurkishVoice } from '../hooks/useTurkishVoice'
-import type { WordResult } from '../types'
 
 interface Props {
-  word: WordResult
+  syllables: string[]
+  /** What the child said, if it was misread. */
+  spoken?: string | null
+  /** Extra line under the syllables. */
+  note?: string
   onClose: () => void
+  /** Lets the reading screen mute the microphone while the app speaks. */
+  onSpeakingChange?: (speaking: boolean) => void
 }
 
-export function HintBox({ word, onClose }: Props) {
+/** Hint box (FR-A02): the word in colored syllables, plus slow audio if a Turkish voice exists. */
+export function HintBox({ syllables, spoken, note, onClose, onSpeakingChange }: Props) {
   const voice = useTurkishVoice()
   const boxRef = useRef<HTMLDivElement>(null)
-  const plainWord = word.syllables.join('')
+  const plainWord = syllables.join('')
 
   useEffect(() => {
-    boxRef.current?.focus()
-    return () => window.speechSynthesis?.cancel()
-  }, [word])
+    boxRef.current?.focus({ preventScroll: true })
+    boxRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [plainWord])
+
+  useEffect(() => () => window.speechSynthesis?.cancel(), [])
+
+  async function listen() {
+    if (!voice) return
+    onSpeakingChange?.(true)
+    await speakSlowly(voice, syllables, plainWord)
+    onSpeakingChange?.(false)
+  }
 
   return (
     <div
@@ -32,8 +47,8 @@ export function HintBox({ word, onClose }: Props) {
         </button>
       </div>
 
-      <p className="syllables" aria-label={word.syllables.join(' - ')}>
-        {word.syllables.map((syllable, index) => (
+      <p className="syllables" aria-label={syllables.join(' - ')}>
+        {syllables.map((syllable, index) => (
           <span key={index}>
             {index > 0 && (
               <span className="syllable-sep" aria-hidden="true">
@@ -45,21 +60,13 @@ export function HintBox({ word, onClose }: Props) {
         ))}
       </p>
 
-      {word.status === 'substituted' && word.spoken && (
-        <p className="hint-spoken">Ben şöyle duydum: “{word.spoken}”</p>
-      )}
-      {word.status === 'omitted' && (
-        <p className="hint-spoken">Bu kelimeyi birlikte okuyalım.</p>
-      )}
+      {spoken && <p className="hint-spoken">Ben şöyle duydum: “{spoken}”</p>}
+      {note && <p className="hint-spoken">{note}</p>}
 
       {/* Only offer audio when a Turkish voice is installed; a non-Turkish
           voice would mispronounce the word and confuse the child. */}
       {voice && (
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => speakSlowly(voice, word.syllables, plainWord)}
-        >
+        <button type="button" className="btn btn-secondary" onClick={listen}>
           <span aria-hidden="true">🔊</span> Yavaşça dinle
         </button>
       )}

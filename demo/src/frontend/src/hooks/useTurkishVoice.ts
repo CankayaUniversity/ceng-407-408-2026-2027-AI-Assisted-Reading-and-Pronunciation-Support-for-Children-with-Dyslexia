@@ -27,17 +27,27 @@ export function useTurkishVoice(): SpeechSynthesisVoice | null {
   return voice
 }
 
-/** Read syllables slowly, then the whole word. */
-export function speakSlowly(voice: SpeechSynthesisVoice, syllables: string[], word: string) {
+/** Read syllables slowly, then the whole word. Resolves when speaking ends. */
+export function speakSlowly(
+  voice: SpeechSynthesisVoice,
+  syllables: string[],
+  word: string,
+): Promise<void> {
   const synth = window.speechSynthesis
   synth.cancel()
   const parts = [...syllables.map((s) => s.toLocaleLowerCase('tr-TR')), word]
-  parts.forEach((text, index) => {
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.voice = voice
-    utterance.lang = voice.lang
-    // Syllables slow and clear; the full word a bit closer to normal speed.
-    utterance.rate = index < syllables.length ? 0.55 : 0.75
-    synth.speak(utterance)
+  return new Promise((resolve) => {
+    parts.forEach((text, index) => {
+      const utterance = new SpeechSynthesisUtterance(text)
+      utterance.voice = voice
+      utterance.lang = voice.lang
+      // Syllables slow and clear; the full word a bit closer to normal speed.
+      utterance.rate = index < syllables.length ? 0.55 : 0.75
+      if (index === parts.length - 1) {
+        utterance.onend = () => resolve()
+        utterance.onerror = () => resolve()
+      }
+      synth.speak(utterance)
+    })
   })
 }

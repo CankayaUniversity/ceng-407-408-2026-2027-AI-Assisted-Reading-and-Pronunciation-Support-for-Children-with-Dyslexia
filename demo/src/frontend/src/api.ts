@@ -1,42 +1,41 @@
-import type { AnalysisResult } from './types'
+import type { SegmentResult, SyllabifiedWord } from './types'
 
 const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
 
 /** Error with a child-friendly Turkish message that can be shown as-is. */
-export class AnalyzeError extends Error {}
+export class ApiError extends Error {}
 
-export async function analyzeAudio(
-  audio: Blob,
-  filename: string,
-  targetText: string,
-): Promise<AnalysisResult> {
-  const form = new FormData()
-  form.append('audio', audio, filename)
-  form.append('target_text', targetText)
-
+async function request(path: string, init: RequestInit): Promise<Response> {
   let response: Response
   try {
-    response = await fetch(`${API_URL}/api/analyze`, { method: 'POST', body: form })
+    response = await fetch(`${API_URL}${path}`, init)
   } catch {
-    throw new AnalyzeError('Şu an bağlantı kuramadım. Birazdan tekrar deneyelim.')
+    throw new ApiError('Şu an bağlantı kuramadım. Birazdan tekrar deneyelim.')
   }
-
+  if (response.status === 503) {
+    throw new ApiError('Hazırlanıyorum, birkaç saniye sonra tekrar deneyelim.')
+  }
   if (!response.ok) {
-    if (response.status === 503) {
-      throw new AnalyzeError('Hazırlanıyorum, birkaç saniye sonra tekrar deneyelim.')
-    }
-    if (response.status === 413) {
-      throw new AnalyzeError('Kayıt biraz uzun oldu. Metni bir kez okuyup bitirelim.')
-    }
-    throw new AnalyzeError('Kaydını dinleyemedim. Bir kez daha okuyalım mı?')
+    throw new ApiError('Bir şeyler ters gitti. Bir kez daha deneyelim mi?')
   }
-  return (await response.json()) as AnalysisResult
+  return response
 }
 
-/** Map a recorded Blob's MIME type to a file extension the backend accepts. */
-export function extensionFor(mimeType: string): string {
-  if (mimeType.includes('webm')) return '.webm'
-  if (mimeType.includes('mp4') || mimeType.includes('m4a')) return '.m4a'
-  if (mimeType.includes('ogg')) return '.ogg'
-  return '.wav'
+/** Split a reading text into words + syllables (canonical word list). */
+export async function syllabify(text: string): Promise<SyllabifiedWord[]> {
+  const response = await request('/api/syllabify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  })
+  return ((await response.json()) as { words: SyllabifiedWord[] }).words
+}
+
+/** Check one spoken segment against the upcoming words. */
+export async function checkSegment(audio: Blob, expectedText: string): Promise<SegmentResult> {
+  const form = new FormData()
+  form.append('audio', audio, 'parca.wav')
+  form.append('expected_text', expectedText)
+  const response = await request('/api/check', { method: 'POST', body: form })
+  return (await response.json()) as SegmentResult
 }

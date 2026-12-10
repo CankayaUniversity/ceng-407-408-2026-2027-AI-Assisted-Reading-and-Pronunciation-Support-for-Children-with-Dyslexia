@@ -1,24 +1,17 @@
 import { useState } from 'react'
-import { ReadingScreen } from './components/ReadingScreen'
+import { GuidedReadingScreen } from './components/GuidedReadingScreen'
 import { ResultScreen } from './components/ResultScreen'
 import { TextSelect } from './components/TextSelect'
 import type { AnalysisResult, ReadingText } from './types'
 
 type Screen =
   | { name: 'select' }
-  | { name: 'read'; text: ReadingText }
-  | { name: 'result'; text: ReadingText; result: AnalysisResult; audioUrl: string }
+  | { name: 'read'; text: ReadingText; attempt: number }
+  | { name: 'result'; text: ReadingText; result: AnalysisResult; practice: string[]; attempt: number }
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'select' })
-
-  // The recording lives only in browser memory as an object URL; release it
-  // whenever we leave the result screen so nothing lingers.
-  function go(next: Screen) {
-    if (screen.name === 'result') URL.revokeObjectURL(screen.audioUrl)
-    setScreen(next)
-  }
-  const backToSelect = () => go({ name: 'select' })
+  const backToSelect = () => setScreen({ name: 'select' })
 
   return (
     <main className="app">
@@ -28,15 +21,16 @@ export default function App() {
       </header>
 
       {screen.name === 'select' && (
-        <TextSelect onSelect={(text) => go({ name: 'read', text })} />
+        <TextSelect onSelect={(text) => setScreen({ name: 'read', text, attempt: 0 })} />
       )}
 
       {screen.name === 'read' && (
-        <ReadingScreen
-          key={screen.text.id}
+        <GuidedReadingScreen
+          // a new key restarts the session cleanly on "Tekrar Dene"
+          key={`${screen.text.id}-${screen.attempt}`}
           text={screen.text}
-          onResult={(result, audio) =>
-            go({ name: 'result', text: screen.text, result, audioUrl: URL.createObjectURL(audio) })
+          onFinish={({ result, practice }) =>
+            setScreen({ ...screen, name: 'result', result, practice })
           }
           onBack={backToSelect}
         />
@@ -46,8 +40,10 @@ export default function App() {
         <ResultScreen
           text={screen.text}
           result={screen.result}
-          audioUrl={screen.audioUrl}
-          onRetry={() => go({ name: 'read', text: screen.text })}
+          practice={screen.practice}
+          onRetry={() =>
+            setScreen({ name: 'read', text: screen.text, attempt: screen.attempt + 1 })
+          }
           onBack={backToSelect}
         />
       )}

@@ -142,10 +142,21 @@ Tarayıcıda `http://localhost:5173` adresini açın. Mikrofon izni yalnızca `l
 ### Ekranlar
 
 1. **Metin seçimi:** 3 kısa hikâye.
-2. **Okuma:** büyük punto metin, "Okumaya Başla / Bitir" butonu, kayıt göstergesi. Kayıt en fazla 60 saniye sürer.
+2. **Canlı okuma** (rapor FR-A01 – FR-A04):
+   - Okunacak kelime vurgulanır. Çocuk kelime kelime ya da akıcı şekilde okuyabilir; her konuşma parçası okunduğunda vurgu ilerler.
+   - Yanlış okunan kelimede "Tekrar deneyelim!" mesajı çıkar ve ikinci deneme hakkı verilir. İkinci denemede de yanlış okunursa kelime hecelenerek sesli okunur ve "çalışılacak kelimeler" listesine eklenir.
+   - Atlanan kelime gri işaretlenir, okuma devam eder.
+   - Çocuk herhangi bir kelimeye dokunursa ya da 3 saniye takılırsa ipucu kutusu açılır: renkli heceler ve (tr-TR sesi varsa) "Yavaşça dinle" butonu.
+   - "Bu kelimeyi geç" ve "Bitir" butonları vardır. Ekranda süre sayacı yoktur.
 3. **Sonuç:** kelimeler renk, ikon ve alt çizgiyle gösterilir:
    - ✓ yeşil düz çizgi: okundu
    - ↺ turuncu dalgalı çizgi: birlikte bakalım
    - ○ gri kesikli çizgi: atlandı
 
-   Turuncu veya gri kelimeye dokunulduğunda renkli heceler görünür. Cihazda Türkçe (tr-TR) ses yüklüyse "Yavaşça dinle" butonu da çıkar.
+   Altında özet ve çalışılacak kelimeler listesi yer alır.
+
+### Nasıl çalışıyor?
+
+Mikrofon okuma boyunca açık kalır. Tarayıcı ses seviyesine bakarak konuşma parçalarını ayırır (VAD). Her parça 16 kHz WAV olarak `POST /api/check` ucuna, sıradaki 12 kelimeyle birlikte gönderilir. Backend parçayı Whisper ile yazıya döker ve bu kelimelerle hizalar. Ses kayıtları yalnızca bellekte tutulur.
+
+**PoC kısıtı:** Yerel Whisper (CPU) ile her parçanın kontrolü yaklaşık 1–2 saniye sürer. Raporun hedeflediği 500 ms'nin altındaki tepki süresi (NFR-07) bu demoda karşılanmıyor.
