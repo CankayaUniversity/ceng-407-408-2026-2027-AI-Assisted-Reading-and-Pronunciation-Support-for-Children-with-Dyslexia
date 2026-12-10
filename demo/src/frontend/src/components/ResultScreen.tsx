@@ -3,6 +3,7 @@ import type { AnalysisResult, ReadingText, WordResult, WordStatus } from '../typ
 import { HintBox } from './HintBox'
 
 interface Props {
+  audioUrl: string
   text: ReadingText
   result: AnalysisResult
   onRetry: () => void
@@ -56,7 +57,7 @@ function Word({
   )
 }
 
-export function ResultScreen({ text, result, onRetry, onBack }: Props) {
+export function ResultScreen({ text, result, audioUrl, onRetry, onBack }: Props) {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const { summary } = result
   const total = result.words.length
@@ -115,6 +116,7 @@ export function ResultScreen({ text, result, onRetry, onBack }: Props) {
         <details className="transcript">
           <summary>Ne duydum?</summary>
           <p>{result.transcript || '(Ses duyamadım.)'}</p>
+          {audioUrl && <audio className="playback" controls src={audioUrl} />}
         </details>
       </div>
 

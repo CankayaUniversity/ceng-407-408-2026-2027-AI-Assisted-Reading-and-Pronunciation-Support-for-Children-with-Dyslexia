@@ -6,7 +6,7 @@ import type { AnalysisResult, ReadingText } from '../types'
 
 interface Props {
   text: ReadingText
-  onResult: (result: AnalysisResult) => void
+  onResult: (result: AnalysisResult, audio: Blob) => void
   onBack: () => void
 }
 
@@ -34,7 +34,7 @@ export function ReadingScreen({ text, onResult, onBack }: Props) {
     setAnalyzing(true)
     setAnalyzeError(null)
     try {
-      onResult(await analyzeAudio(audio, filename, text.body))
+      onResult(await analyzeAudio(audio, filename, text.body), audio)
     } catch (err) {
       setAnalyzeError(
         err instanceof AnalyzeError ? err.message : 'Bir şeyler ters gitti. Tekrar deneyelim.',

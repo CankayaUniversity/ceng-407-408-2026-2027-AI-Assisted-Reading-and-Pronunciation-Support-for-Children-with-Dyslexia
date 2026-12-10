@@ -66,7 +66,8 @@ export function useRecorder({ onAutoStop }: { onAutoStop?: (blob: Blob) => void 
     let stream: MediaStream
     try {
       stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        // Browser noise suppression can smear consonants; Whisper copes better with raw audio.
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true },
       })
     } catch (err) {
       setError(friendlyMicError(err))

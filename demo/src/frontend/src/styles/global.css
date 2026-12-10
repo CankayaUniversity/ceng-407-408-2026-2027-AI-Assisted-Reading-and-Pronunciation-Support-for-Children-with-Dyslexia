@@ -493,3 +493,8 @@ button.word[aria-expanded='true'] {
     width: auto;
   }
 }
+
+.playback {
+  width: 100%;
+  margin-top: 8px;
+}
