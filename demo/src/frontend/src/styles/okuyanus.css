@@ -1,0 +1,1089 @@
+/* ============================================================================
+ * Okuyanus — Consistent 16:9 Pixel-Locked Ocean Stage & Interactive Layers
+ * Preserves the exact 1600x900 pixel-art screens, tones, and proportions.
+ * ============================================================================ */
+
+:root {
+  --ocean-deep: #042454;
+  --ocean-mid: #084d8d;
+  --ocean-bright: #1682c7;
+  --ocean-cream: #faf0ec;
+  --ocean-cream-warm: #fff8ec;
+  --ocean-ink: #143669;
+  --ocean-gold: #ffd452;
+  --ocean-gold-dark: #c97d10;
+  --ocean-coral: #f06d8d;
+}
+
+/* ---------- 16:9 Consistent Pixel Viewport ---------- */
+
+.okuyanus-viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 0%, #0b5698 0%, #063063 55%, #031a3d 100%);
+  overflow: hidden;
+}
+
+.okuyanus-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  container-type: inline-size;
+  overflow: hidden;
+  user-select: none;
+  box-shadow: 0 24px 64px rgb(0 12 36 / 65%);
+}
+
+.okuyanus-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  image-rendering: auto;
+  pointer-events: none;
+}
+
+/* ---------- Screen Enter / Underwater Dive Animations ---------- */
+
+.stage-fade-in {
+  animation: okuyanusFadeIn 0.24s ease-out both;
+}
+
+.stage-diving-out {
+  animation: okuyanusDiveOut 0.62s cubic-bezier(0.32, 0, 0.24, 1) forwards;
+}
+
+.stage-dived-in {
+  animation: okuyanusDiveIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes okuyanusFadeIn {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes okuyanusDiveOut {
+  0% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+  45% {
+    transform: translateY(-6%) scale(1.06);
+    filter: brightness(0.95) saturate(1.1);
+  }
+  100% {
+    transform: translateY(-22%) scale(1.16);
+    filter: brightness(0.45) saturate(1.25);
+  }
+}
+
+@keyframes okuyanusDiveIn {
+  0% {
+    transform: translateY(10%) scale(1.06);
+    filter: brightness(0.65);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Fullscreen Underwater Dive Overlay */
+.dive-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.dive-water-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(107 224 255 / 0%) 0%,
+    rgb(18 148 216 / 82%) 28%,
+    rgb(7 74 148 / 96%) 62%,
+    rgb(4 36 84 / 98%) 100%
+  );
+  animation: diveVeilSweep 0.92s cubic-bezier(0.35, 0, 0.25, 1) forwards;
+}
+
+.dive-wave-crest {
+  position: absolute;
+  left: -5%;
+  width: 110%;
+  height: 16vh;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(228 251 255 / 92%) 0 22px,
+    rgb(122 224 255 / 88%) 22px 44px,
+    rgb(56 184 240 / 85%) 44px 66px
+  );
+  box-shadow: 0 0 28px rgb(166 240 255 / 75%);
+  animation: diveCrestRise 0.92s cubic-bezier(0.35, 0, 0.25, 1) forwards;
+}
+
+.dive-bubbles {
+  position: absolute;
+  inset: 0;
+}
+
+.dive-bubble {
+  position: absolute;
+  bottom: -6vh;
+  border: 3px solid rgb(225 250 255 / 92%);
+  background: rgb(156 234 255 / 28%);
+  box-shadow: inset 2px 2px 0 rgb(255 255 255 / 70%);
+  border-radius: 50%;
+  animation: diveBubbleRush 0.78s ease-out forwards;
+}
+
+@keyframes diveVeilSweep {
+  0% {
+    transform: translateY(100%);
+    opacity: 0.95;
+  }
+  48% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-105%);
+    opacity: 0;
+  }
+}
+
+@keyframes diveCrestRise {
+  0% {
+    top: 100%;
+    opacity: 1;
+  }
+  52% {
+    top: 8%;
+    opacity: 0.95;
+  }
+  100% {
+    top: -28%;
+    opacity: 0;
+  }
+}
+
+@keyframes diveBubbleRush {
+  0% {
+    transform: translateY(0) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-112vh) scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* ---------- Subtle Ambient Underwater Bubbles (Start Screen) ---------- */
+
+.ambient-bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ambient-bubble {
+  position: absolute;
+  width: 0.85cqi;
+  height: 0.85cqi;
+  border: 0.16cqi solid rgb(225 248 255 / 72%);
+  border-radius: 50%;
+  animation: ambientFloat 4.2s ease-in-out infinite;
+}
+
+@keyframes ambientFloat {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-12cqi) scale(1.08);
+    opacity: 0;
+  }
+}
+
+/* ---------- Dynamic Star & Food HUD Number Overlay ---------- */
+
+.hud-value-patch {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6cqi;
+  color: #ffffff;
+  font-family: 'Lexend', system-ui, sans-serif;
+  font-size: 2.15cqi;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  text-shadow: 0 0.14cqi 0.25cqi rgb(0 20 56 / 55%);
+  pointer-events: none;
+}
+
+/* ---------- Interactive Hotspots (Pixel-Accurate) ---------- */
+
+.hotspot {
+  position: absolute;
+  z-index: 10;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.hotspot:focus-visible {
+  outline: 0.28cqi solid #ffe57a;
+  outline-offset: 0.18cqi;
+}
+
+.hotspot-subtle {
+  border-radius: 1.2cqi;
+}
+
+.hotspot-subtle:hover {
+  background: rgb(255 255 255 / 8%);
+}
+
+.hotspot-start-btn {
+  border-radius: 2.4cqi;
+}
+
+.hotspot-start-btn:hover {
+  background: rgb(255 255 255 / 12%);
+  box-shadow:
+    0 0 0 0.25cqi rgb(255 244 210 / 70%),
+    0 0 2.2cqi rgb(255 220 155 / 65%);
+  transform: scale(1.02);
+}
+
+.hotspot-start-btn:active {
+  transform: scale(0.985);
+}
+
+.hotspot-pill {
+  border-radius: 999px;
+}
+
+.hotspot-pill:hover {
+  background: rgb(255 255 255 / 12%);
+  box-shadow: 0 0 1.4cqi rgb(255 245 200 / 55%);
+  transform: translateY(-0.14cqi);
+}
+
+.hotspot-pill:active {
+  transform: scale(0.97);
+}
+
+.hotspot-round {
+  border-radius: 1.6cqi;
+}
+
+.hotspot-round:hover {
+  background: rgb(255 255 255 / 16%);
+  box-shadow: 0 0 1.4cqi rgb(255 255 255 / 55%);
+  transform: scale(1.06);
+}
+
+.hotspot-round:active {
+  transform: scale(0.95);
+}
+
+.hotspot-island {
+  border-radius: 3.4cqi;
+}
+
+.hotspot-island:hover {
+  background: radial-gradient(
+    ellipse at center,
+    rgb(255 252 225 / 18%) 0%,
+    rgb(140 232 255 / 8%) 62%,
+    transparent 82%
+  );
+  transform: translateY(-0.35cqi) scale(1.02);
+}
+
+.hotspot-island-active:hover {
+  box-shadow: 0 0 2.2cqi rgb(255 220 110 / 45%);
+}
+
+.hotspot-island:active {
+  transform: scale(0.98);
+}
+
+.hotspot-dock {
+  border-radius: 2.2cqi;
+}
+
+.hotspot-dock:hover {
+  background: rgb(20 96 184 / 12%);
+  box-shadow: inset 0 0 0 0.16cqi rgb(36 124 210 / 35%);
+}
+
+.hotspot-dock:active {
+  transform: scale(0.97);
+}
+
+.hotspot-shop-sign {
+  border-radius: 1.6cqi;
+}
+
+.hotspot-feed-btn:hover {
+  box-shadow: 0 0 1.8cqi rgb(255 215 95 / 70%);
+}
+
+.hotspot-fish {
+  border-radius: 50%;
+}
+
+.hotspot-fish:hover {
+  background: radial-gradient(circle, rgb(255 255 255 / 22%) 0%, transparent 72%);
+  transform: scale(1.06);
+}
+
+.day-done-badge {
+  position: absolute;
+  right: 12%;
+  top: 6%;
+  width: 2.8cqi;
+  height: 2.8cqi;
+  border-radius: 50%;
+  background: #3fb95b;
+  border: 0.24cqi solid #ffffff;
+  color: #ffffff;
+  font-size: 1.6cqi;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0.25cqi 0.6cqi rgb(0 25 50 / 40%);
+}
+
+/* ---------- Aquarium Feeding Animation & Fish Speech ---------- */
+
+.fish-speech {
+  position: absolute;
+  z-index: 20;
+  transform: translate(-50%, -100%);
+  max-width: 26cqi;
+  padding: 0.7cqi 1.2cqi;
+  border-radius: 1.2cqi;
+  border: 0.2cqi solid #2e67a8;
+  background: rgb(255 248 236 / 96%);
+  color: var(--ocean-ink);
+  font-size: 1.2cqi;
+  line-height: 1.35;
+  box-shadow: 0 0.5cqi 1.4cqi rgb(3 24 62 / 42%);
+  animation: speechPop 0.2s ease-out both;
+  pointer-events: none;
+}
+
+@keyframes speechPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -84%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
+.feed-animation-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.feed-pellet {
+  position: absolute;
+  top: 24%;
+  width: 0.75cqi;
+  height: 0.75cqi;
+  border-radius: 50%;
+  background: #f29d38;
+  border: 0.14cqi solid #8a4308;
+  animation: pelletSink 1.4s ease-in forwards;
+}
+
+@keyframes pelletSink {
+  0% {
+    transform: translateY(0) scale(0.9);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(24cqi) scale(0.75);
+    opacity: 0;
+  }
+}
+
+.feed-heart {
+  position: absolute;
+  color: #ff7ba9;
+  font-size: 1.8cqi;
+  text-shadow: 0 0.14cqi 0.3cqi rgb(40 10 30 / 45%);
+  animation: heartFloat 1.35s ease-out forwards;
+}
+
+@keyframes heartFloat {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-7cqi) scale(1.2);
+    opacity: 0;
+  }
+}
+
+/* ---------- Shop Interactive Overlays ---------- */
+
+.hotspot-tab {
+  border-radius: 1.6cqi 1.6cqi 0 0;
+}
+
+.hotspot-tab:hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+.shop-tab-cover {
+  position: absolute;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.4cqi 1.4cqi 0.2cqi 0.2cqi;
+  border: 0.22cqi solid #f5d87e;
+  border-bottom: 0;
+  background: linear-gradient(180deg, #fff4d6 0%, #fde7b0 100%);
+  color: var(--ocean-ink);
+  font-size: 1.55cqi;
+  font-weight: 700;
+  pointer-events: none;
+  box-shadow: 0 -0.2cqi 0.8cqi rgb(255 224 128 / 45%);
+}
+
+.hotspot-shop-tile {
+  border-radius: 1.8cqi;
+}
+
+.hotspot-shop-tile:hover {
+  background: rgb(255 250 220 / 12%);
+  box-shadow: 0 0 0 0.24cqi rgb(255 232 140 / 75%);
+}
+
+.hotspot-shop-tile-selected {
+  box-shadow:
+    0 0 0 0.32cqi #ffe066,
+    0 0 1.6cqi rgb(255 224 102 / 85%);
+}
+
+.tile-owned-badge {
+  position: absolute;
+  top: 0.55cqi;
+  right: 0.65cqi;
+  width: 2.1cqi;
+  height: 2.1cqi;
+  border-radius: 50%;
+  background: #3fb95b;
+  border: 0.2cqi solid #ffffff;
+  color: #ffffff;
+  font-size: 1.2cqi;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0.16cqi 0.45cqi rgb(0 20 50 / 35%);
+}
+
+.hotspot-buy-btn {
+  border-radius: 999px;
+}
+
+.hotspot-buy-btn:hover {
+  background: rgb(255 255 255 / 14%);
+  box-shadow: 0 0 1.5cqi rgb(255 220 100 / 70%);
+  transform: scale(1.02);
+}
+
+.hotspot-buy-owned {
+  background: linear-gradient(180deg, #52c872 0%, #37a556 100%);
+  border: 0.2cqi solid #236e38;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.buy-owned-label {
+  color: #ffffff;
+  font-size: 1.55cqi;
+  font-weight: 700;
+  text-shadow: 0 0.1cqi 0.2cqi rgb(0 40 15 / 35%);
+}
+
+/* Seamless preview panel patch on shop.jpeg when another fish is selected */
+.shop-preview-patch {
+  position: absolute;
+  z-index: 12;
+  left: 70.35%;
+  top: 28.4%;
+  width: 23.6%;
+  height: 48.2%;
+  padding: 0.9cqi 1.1cqi 1.1cqi;
+  border-radius: 1.8cqi;
+  background: var(--ocean-cream);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.shop-preview-water {
+  width: 100%;
+  height: 46%;
+  border-radius: 1.3cqi;
+  overflow: hidden;
+  border: 0.2cqi solid #b3daf7;
+  background: linear-gradient(180deg, #3da7e8 0%, #1d75c9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shop-preview-water img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shop-preview-title {
+  margin: 0.35cqi 0 0;
+  color: var(--ocean-ink);
+  font-size: 1.65cqi;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.shop-wave {
+  color: #5caee8;
+}
+
+.shop-preview-desc {
+  margin: 0;
+  width: 100%;
+  padding: 0.65cqi 0.85cqi;
+  border-radius: 0.9cqi;
+  background: #ede6e3;
+  color: #2f4566;
+  font-size: 1.12cqi;
+  line-height: 1.38;
+}
+
+.shop-preview-buy {
+  width: 88%;
+  padding: 0.65cqi 1cqi;
+  border-radius: 999px;
+  border: 0.22cqi solid #b77718;
+  background: linear-gradient(180deg, #ffe277 0%, #f7be42 100%);
+  color: var(--ocean-ink);
+  font-size: 1.45cqi;
+  font-weight: 700;
+  box-shadow: 0 0.22cqi 0 #c9861c;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.shop-preview-buy:hover {
+  filter: brightness(1.05);
+  transform: translateY(-0.1cqi);
+}
+
+.shop-preview-buy:active {
+  transform: scale(0.97);
+}
+
+.shop-preview-buy-owned {
+  border-color: #236e38;
+  background: linear-gradient(180deg, #52c872 0%, #37a556 100%);
+  color: #ffffff;
+  box-shadow: 0 0.22cqi 0 #236e38;
+}
+
+/* Subpanels for Yemler & Dekorasyonlar inside shop frame */
+.shop-subpanel {
+  position: absolute;
+  z-index: 12;
+  left: 20.1%;
+  top: 29.8%;
+  width: 74.3%;
+  height: 47.4%;
+  display: grid;
+  grid-template-columns: 1.75fr 1fr;
+  gap: 1.3cqi;
+  padding: 1.1cqi;
+  border-radius: 1.8cqi;
+  background: #36508b;
+  box-shadow: inset 0 0 0 0.22cqi #5673b3;
+}
+
+.shop-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1cqi;
+  align-content: start;
+}
+
+.shop-subcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35cqi;
+  padding: 1cqi 0.8cqi;
+  border-radius: 1.4cqi;
+  border: 0.24cqi solid transparent;
+  background: var(--ocean-cream);
+  color: var(--ocean-ink);
+  text-align: center;
+  transition: transform 0.12s ease, box-shadow 0.14s ease;
+}
+
+.shop-subcard:hover {
+  transform: translateY(-0.15cqi);
+}
+
+.shop-subcard.is-selected {
+  border-color: #ffd95e;
+  box-shadow: 0 0 1.4cqi rgb(255 217 94 / 75%);
+}
+
+.shop-subcard-icon {
+  font-size: 2.8cqi;
+  line-height: 1;
+}
+
+.shop-subcard-name {
+  font-size: 1.25cqi;
+  font-weight: 700;
+}
+
+.shop-subcard-amount {
+  font-size: 1.05cqi;
+  color: #2166a8;
+  font-weight: 600;
+}
+
+.shop-subcard-price {
+  padding: 0.22cqi 0.85cqi;
+  border-radius: 999px;
+  background: #fce4a6;
+  color: #6b4100;
+  font-size: 1.18cqi;
+  font-weight: 700;
+}
+
+.shop-subpreview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1cqi;
+  border-radius: 1.5cqi;
+  background: var(--ocean-cream);
+  text-align: center;
+}
+
+.shop-subpreview-art {
+  width: 100%;
+  height: 44%;
+  border-radius: 1.2cqi;
+  background: linear-gradient(180deg, #43b0ee 0%, #1c6ec4 100%);
+  display: grid;
+  place-items: center;
+  font-size: 5cqi;
+}
+
+/* ---------- Toast Notification ---------- */
+
+.okuyanus-toast {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  top: 12.5%;
+  transform: translateX(-50%);
+  max-width: 62cqi;
+  padding: 0.85cqi 1.8cqi;
+  border-radius: 999px;
+  border: 0.22cqi solid #ffe184;
+  background: rgb(11 54 110 / 94%);
+  color: #ffffff;
+  font-size: 1.45cqi;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 0.6cqi 1.8cqi rgb(0 16 48 / 55%);
+  animation: toastSlide 0.22s ease-out both;
+  pointer-events: none;
+}
+
+@keyframes toastSlide {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -0.8cqi);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ---------- Okuyanus Modals (İlerlemem / Yakında) ---------- */
+
+.okuyanus-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 2cqi;
+  background: rgb(4 24 58 / 68%);
+  backdrop-filter: blur(4px);
+}
+
+.okuyanus-modal {
+  width: min(46cqi, 92%);
+  padding: 2cqi 2.2cqi;
+  border-radius: 2cqi;
+  border: 0.3cqi solid #f5d882;
+  background: var(--ocean-cream-warm);
+  color: var(--ocean-ink);
+  box-shadow: 0 1.4cqi 3.6cqi rgb(0 15 44 / 60%);
+}
+
+.okuyanus-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqi;
+  margin-bottom: 1.1cqi;
+}
+
+.okuyanus-modal-header h2 {
+  margin: 0;
+  font-size: 2.05cqi;
+  font-weight: 700;
+  color: var(--ocean-ink);
+}
+
+.okuyanus-modal-close {
+  width: 2.8cqi;
+  height: 2.8cqi;
+  border-radius: 50%;
+  border: 0.16cqi solid #c7d9ee;
+  background: #eef5fc;
+  color: var(--ocean-ink);
+  font-size: 1.35cqi;
+  display: grid;
+  place-items: center;
+}
+
+.okuyanus-modal-note {
+  margin: 0.6cqi 0 1.4cqi;
+  color: #344d70;
+  font-size: 1.32cqi;
+  line-height: 1.5;
+}
+
+.progress-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9cqi;
+  margin-bottom: 1.2cqi;
+}
+
+.progress-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.9cqi 0.6cqi;
+  border-radius: 1.2cqi;
+  background: #eaf4ff;
+  border: 0.15cqi solid #bed8f5;
+}
+
+.progress-stat-num {
+  font-size: 1.65cqi;
+  font-weight: 700;
+  color: var(--ocean-ink);
+}
+
+.progress-stat-label {
+  font-size: 1.05cqi;
+  color: #466185;
+}
+
+.progress-recent {
+  margin-bottom: 1.2cqi;
+}
+
+.progress-recent h3 {
+  margin: 0 0 0.6cqi;
+  font-size: 1.3cqi;
+  color: var(--ocean-ink);
+}
+
+.progress-recent ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.45cqi;
+}
+
+.progress-recent li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55cqi 0.9cqi;
+  border-radius: 0.9cqi;
+  background: #ffffff;
+  font-size: 1.15cqi;
+}
+
+.okuyanus-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8cqi;
+  justify-content: flex-end;
+}
+
+.okuyanus-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5cqi;
+  padding: 0.7cqi 1.5cqi;
+  border-radius: 999px;
+  border: 0.2cqi solid transparent;
+  font-size: 1.28cqi;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.okuyanus-pill-primary {
+  background: linear-gradient(180deg, #ffe277 0%, #f7be42 100%);
+  border-color: #b77718;
+  color: var(--ocean-ink);
+}
+
+.okuyanus-pill-secondary {
+  background: #e6f0fa;
+  border-color: #b7d2ef;
+  color: var(--ocean-ink);
+}
+
+/* ---------- Live Reading Demo Framed in Okuyanus Ocean World ---------- */
+
+.okuyanus-reading-shell {
+  position: relative;
+  min-height: 100vh;
+  background: radial-gradient(
+    ellipse at 50% -10%,
+    #1ca0df 0%,
+    #0a5fa3 26%,
+    #063a75 62%,
+    #031f49 100%
+  );
+  padding: 20px 20px 52px;
+  overflow-x: hidden;
+}
+
+.okuyanus-reading-rays {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    102deg,
+    rgb(148 232 255 / 0%) 0 90px,
+    rgb(148 232 255 / 6%) 90px 140px
+  );
+  mask-image: linear-gradient(180deg, rgb(0 0 0 / 85%) 0%, transparent 65%);
+}
+
+.okuyanus-reading-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.okuyanus-reading-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.okuyanus-reading-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.okuyanus-back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 2px solid #f4d67c;
+  background: var(--ocean-cream-warm);
+  color: var(--ocean-ink);
+  font-size: 0.98rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgb(0 18 52 / 28%);
+  transition: transform 0.12s ease;
+}
+
+.okuyanus-back-pill:hover {
+  transform: translateY(-1px);
+}
+
+.okuyanus-brand-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+}
+
+.okuyanus-shell-icon {
+  font-size: 1.6rem;
+}
+
+.okuyanus-brand-title h1 {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-decoration: underline;
+  text-decoration-color: rgb(146 226 255 / 70%);
+  text-underline-offset: 6px;
+}
+
+.okuyanus-reading-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.okuyanus-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 80%);
+  background: rgb(7 74 142 / 78%);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.okuyanus-hud-link {
+  background: rgb(255 248 236 / 95%);
+  color: var(--ocean-ink);
+  border-color: #f4d67c;
+  transition: transform 0.12s ease;
+}
+
+.okuyanus-hud-link:hover {
+  transform: translateY(-1px);
+}
+
+/* Give the dyslexia-friendly reading card an Okuyanus ocean frame while
+   keeping its warm high-contrast interior untouched for reading comfort. */
+.okuyanus-reading-content .screen {
+  border: 4px solid #f7e4be;
+  box-shadow: 0 16px 42px rgb(0 18 52 / 42%);
+}
+
+.okuyanus-reward-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 20px;
+  border-radius: 18px;
+  border: 3px solid #ffe07d;
+  background: linear-gradient(90deg, #fff5d6 0%, #fffaf0 100%);
+  color: var(--ocean-ink);
+  font-size: 1.02rem;
+  box-shadow: 0 8px 24px rgb(0 18 52 / 28%);
+}
+
+.okuyanus-pill-sm {
+  padding: 8px 16px;
+  font-size: 0.95rem;
+}
+
+/* ---------- Reduced Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-fade-in,
+  .stage-diving-out,
+  .stage-dived-in,
+  .dive-water-veil,
+  .dive-wave-crest,
+  .dive-bubble,
+  .ambient-bubble,
+  .feed-pellet,
+  .feed-heart {
+    animation: none;
+  }
+}
