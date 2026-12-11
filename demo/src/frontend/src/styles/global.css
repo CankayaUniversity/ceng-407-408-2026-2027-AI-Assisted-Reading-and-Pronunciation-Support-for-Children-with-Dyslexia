@@ -128,13 +128,22 @@ button {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 56px;
-  padding: 12px 28px;
-  border: 0;
+  min-height: 52px;
+  padding: 11px 26px;
+  border: 2px solid transparent;
   border-radius: 999px;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 600;
-  transition: transform 0.1s ease;
+  box-shadow: 0 4px 14px rgb(4 25 58 / 14%);
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 20px rgb(4 25 58 / 20%);
 }
 
 .btn:active {
@@ -151,9 +160,17 @@ button {
   color: #fff;
 }
 
+.btn-primary:hover:not(:disabled) {
+  background: #1d604d;
+}
+
 .btn-secondary {
   background: var(--mint-light);
   color: var(--mint-ink);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #bbe6d5;
 }
 
 .btn-link {

@@ -1,774 +1,455 @@
 /* ============================================================================
- * Okuyanus — Consistent 16:9 Pixel-Locked Ocean Stage & Interactive Layers
- * Preserves the exact 1600x900 pixel-art screens, tones, and proportions.
+ * Okuyanus — Crisp Full-Viewport Design System & Krillion-Style Dive World
+ * Zero side margins (100vw x 100vh), razor-sharp vector/UI clarity, and ONE
+ * unified button & HUD system matching the dyslexia-friendly Reading screens.
  * ============================================================================ */
 
 :root {
-  --ocean-deep: #042454;
-  --ocean-mid: #084d8d;
-  --ocean-bright: #1682c7;
-  --ocean-cream: #faf0ec;
-  --ocean-cream-warm: #fff8ec;
-  --ocean-ink: #143669;
-  --ocean-gold: #ffd452;
-  --ocean-gold-dark: #c97d10;
-  --ocean-coral: #f06d8d;
+  --oku-sky-top: #5ec1fa;
+  --oku-sky-mid: #9ee0ff;
+  --oku-sky-low: #daf5ff;
+
+  --oku-water-top: #1589ce;
+  --oku-water-mid: #0a5fa6;
+  --oku-water-deep: #063d7c;
+  --oku-water-abyss: #03214d;
+
+  --oku-cabin-top: #193b75;
+  --oku-cabin-mid: #102b5c;
+  --oku-cabin-floor: #4d354c;
+
+  --oku-navy: #143b52;
+  --oku-gold: #f6c445;
+  --oku-gold-glow: rgb(255 214 92 / 55%);
+  --oku-coral: #ee6890;
+
+  --oku-shadow-sm: 0 4px 14px rgb(4 25 58 / 18%);
+  --oku-shadow-md: 0 10px 28px rgb(4 25 58 / 28%);
+  --oku-shadow-lg: 0 18px 46px rgb(4 20 48 / 38%);
 }
 
-/* ---------- 16:9 Consistent Pixel Viewport ---------- */
+/* ============================================================================
+ * 1. UNIFIED BUTTON SYSTEM (matches Reading page .btn / .text-card everywhere)
+ * ============================================================================ */
 
-.okuyanus-viewport {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse at 50% 0%, #0b5698 0%, #063063 55%, #031a3d 100%);
-  overflow: hidden;
-}
-
-.okuyanus-stage {
-  position: relative;
-  width: min(100vw, calc(100vh * 16 / 9));
-  height: min(100vh, calc(100vw * 9 / 16));
-  container-type: inline-size;
-  overflow: hidden;
-  user-select: none;
-  box-shadow: 0 24px 64px rgb(0 12 36 / 65%);
-}
-
-.okuyanus-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  display: block;
-  image-rendering: auto;
-  pointer-events: none;
-}
-
-/* ---------- Screen Enter / Underwater Dive Animations ---------- */
-
-.stage-fade-in {
-  animation: okuyanusFadeIn 0.24s ease-out both;
-}
-
-.stage-diving-out {
-  animation: okuyanusDiveOut 0.62s cubic-bezier(0.32, 0, 0.24, 1) forwards;
-}
-
-.stage-dived-in {
-  animation: okuyanusDiveIn 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes okuyanusFadeIn {
-  from {
-    opacity: 0.72;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes okuyanusDiveOut {
-  0% {
-    transform: translateY(0) scale(1);
-    filter: brightness(1);
-  }
-  45% {
-    transform: translateY(-6%) scale(1.06);
-    filter: brightness(0.95) saturate(1.1);
-  }
-  100% {
-    transform: translateY(-22%) scale(1.16);
-    filter: brightness(0.45) saturate(1.25);
-  }
-}
-
-@keyframes okuyanusDiveIn {
-  0% {
-    transform: translateY(10%) scale(1.06);
-    filter: brightness(0.65);
-  }
-  100% {
-    transform: translateY(0) scale(1);
-    filter: brightness(1);
-  }
-}
-
-/* Fullscreen Underwater Dive Overlay */
-.dive-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  overflow: hidden;
-  container-type: inline-size;
-}
-
-.dive-water-veil {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgb(107 224 255 / 0%) 0%,
-    rgb(18 148 216 / 82%) 28%,
-    rgb(7 74 148 / 96%) 62%,
-    rgb(4 36 84 / 98%) 100%
-  );
-  animation: diveVeilSweep 0.92s cubic-bezier(0.35, 0, 0.25, 1) forwards;
-}
-
-.dive-wave-crest {
-  position: absolute;
-  left: -5%;
-  width: 110%;
-  height: 16vh;
-  background: repeating-linear-gradient(
-    90deg,
-    rgb(228 251 255 / 92%) 0 22px,
-    rgb(122 224 255 / 88%) 22px 44px,
-    rgb(56 184 240 / 85%) 44px 66px
-  );
-  box-shadow: 0 0 28px rgb(166 240 255 / 75%);
-  animation: diveCrestRise 0.92s cubic-bezier(0.35, 0, 0.25, 1) forwards;
-}
-
-.dive-bubbles {
-  position: absolute;
-  inset: 0;
-}
-
-.dive-bubble {
-  position: absolute;
-  bottom: -6vh;
-  border: 3px solid rgb(225 250 255 / 92%);
-  background: rgb(156 234 255 / 28%);
-  box-shadow: inset 2px 2px 0 rgb(255 255 255 / 70%);
-  border-radius: 50%;
-  animation: diveBubbleRush 0.78s ease-out forwards;
-}
-
-@keyframes diveVeilSweep {
-  0% {
-    transform: translateY(100%);
-    opacity: 0.95;
-  }
-  48% {
-    transform: translateY(0%);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-105%);
-    opacity: 0;
-  }
-}
-
-@keyframes diveCrestRise {
-  0% {
-    top: 100%;
-    opacity: 1;
-  }
-  52% {
-    top: 8%;
-    opacity: 0.95;
-  }
-  100% {
-    top: -28%;
-    opacity: 0;
-  }
-}
-
-@keyframes diveBubbleRush {
-  0% {
-    transform: translateY(0) scale(0.75);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: translateY(-112vh) scale(1.15);
-    opacity: 0;
-  }
-}
-
-/* ---------- Subtle Ambient Underwater Bubbles (Start Screen) ---------- */
-
-.ambient-bubbles {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.ambient-bubble {
-  position: absolute;
-  width: 0.85cqi;
-  height: 0.85cqi;
-  border: 0.16cqi solid rgb(225 248 255 / 72%);
-  border-radius: 50%;
-  animation: ambientFloat 4.2s ease-in-out infinite;
-}
-
-@keyframes ambientFloat {
-  0% {
-    transform: translateY(0) scale(0.8);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.85;
-  }
-  80% {
-    opacity: 0.65;
-  }
-  100% {
-    transform: translateY(-12cqi) scale(1.08);
-    opacity: 0;
-  }
-}
-
-/* ---------- Dynamic Star & Food HUD Number Overlay ---------- */
-
-.hud-value-patch {
-  position: absolute;
-  z-index: 8;
-  display: flex;
+.oku-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0.6cqi;
-  color: #ffffff;
+  gap: 10px;
+  min-height: 52px;
+  padding: 11px 26px;
+  border: 2px solid transparent;
+  border-radius: 999px;
   font-family: 'Lexend', system-ui, sans-serif;
-  font-size: 2.15cqi;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0;
-  text-shadow: 0 0.14cqi 0.25cqi rgb(0 20 56 / 55%);
-  pointer-events: none;
-}
-
-/* ---------- Interactive Hotspots (Pixel-Accurate) ---------- */
-
-.hotspot {
-  position: absolute;
-  z-index: 10;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.015em;
+  text-decoration: none;
+  box-shadow: var(--oku-shadow-sm);
   transition:
     transform 0.14s ease,
     box-shadow 0.16s ease,
-    background-color 0.16s ease;
+    background-color 0.16s ease,
+    border-color 0.16s ease;
 }
 
-.hotspot:focus-visible {
-  outline: 0.28cqi solid #ffe57a;
-  outline-offset: 0.18cqi;
+.oku-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow: var(--oku-shadow-md);
 }
 
-.hotspot-subtle {
-  border-radius: 1.2cqi;
-}
-
-.hotspot-subtle:hover {
-  background: rgb(255 255 255 / 8%);
-}
-
-.hotspot-start-btn {
-  border-radius: 2.4cqi;
-}
-
-.hotspot-start-btn:hover {
-  background: rgb(255 255 255 / 12%);
-  box-shadow:
-    0 0 0 0.25cqi rgb(255 244 210 / 70%),
-    0 0 2.2cqi rgb(255 220 155 / 65%);
-  transform: scale(1.02);
-}
-
-.hotspot-start-btn:active {
-  transform: scale(0.985);
-}
-
-.hotspot-pill {
-  border-radius: 999px;
-}
-
-.hotspot-pill:hover {
-  background: rgb(255 255 255 / 12%);
-  box-shadow: 0 0 1.4cqi rgb(255 245 200 / 55%);
-  transform: translateY(-0.14cqi);
-}
-
-.hotspot-pill:active {
-  transform: scale(0.97);
-}
-
-.hotspot-round {
-  border-radius: 1.6cqi;
-}
-
-.hotspot-round:hover {
-  background: rgb(255 255 255 / 16%);
-  box-shadow: 0 0 1.4cqi rgb(255 255 255 / 55%);
-  transform: scale(1.06);
-}
-
-.hotspot-round:active {
-  transform: scale(0.95);
-}
-
-.hotspot-island {
-  border-radius: 3.4cqi;
-}
-
-.hotspot-island:hover {
-  background: radial-gradient(
-    ellipse at center,
-    rgb(255 252 225 / 18%) 0%,
-    rgb(140 232 255 / 8%) 62%,
-    transparent 82%
-  );
-  transform: translateY(-0.35cqi) scale(1.02);
-}
-
-.hotspot-island-active:hover {
-  box-shadow: 0 0 2.2cqi rgb(255 220 110 / 45%);
-}
-
-.hotspot-island:active {
+.oku-btn:active {
   transform: scale(0.98);
 }
 
-.hotspot-dock {
-  border-radius: 2.2cqi;
+.oku-btn:focus-visible {
+  outline: 4px solid #ffe47a;
+  outline-offset: 3px;
 }
 
-.hotspot-dock:hover {
-  background: rgb(20 96 184 / 12%);
-  box-shadow: inset 0 0 0 0.16cqi rgb(36 124 210 / 35%);
+.oku-btn-sm {
+  min-height: 44px;
+  padding: 8px 18px;
+  font-size: 0.95rem;
 }
 
-.hotspot-dock:active {
+/* Primary action — exact same mint token as Reading's "Okumaya Başla" */
+.oku-btn-primary {
+  background: var(--mint);
+  color: #ffffff;
+  border-color: rgb(255 255 255 / 22%);
+}
+
+.oku-btn-primary:hover {
+  background: #1d604d;
+}
+
+/* Secondary action — exact same light-mint token as Reading's secondary buttons */
+.oku-btn-secondary {
+  background: var(--mint-light);
+  color: var(--mint-ink);
+  border-color: rgb(35 112 90 / 20%);
+}
+
+.oku-btn-secondary:hover {
+  background: #bbe6d5;
+}
+
+/* Warm cream surface button — matches Reading's warm card aesthetic */
+.oku-btn-surface {
+  background: var(--cream);
+  color: var(--mint-ink);
+  border-color: rgb(205 239 225 / 90%);
+}
+
+.oku-btn-surface:hover {
+  background: #ffffff;
+  border-color: var(--mint);
+}
+
+/* Translucent water-glass button (used for "Daha Derine İn" underwater cue) */
+.oku-btn-glass {
+  background: rgb(6 46 98 / 55%);
+  color: #ffffff;
+  border-color: rgb(255 255 255 / 65%);
+  backdrop-filter: blur(8px);
+}
+
+.oku-btn-glass:hover {
+  background: rgb(10 66 132 / 75%);
+  border-color: #ffffff;
+}
+
+.oku-btn-hero {
+  min-height: 58px;
+  padding: 14px 36px;
+  font-size: 1.2rem;
+  border: 3px solid rgb(238 104 144 / 75%);
+  box-shadow: 0 10px 28px rgb(8 42 92 / 24%);
+}
+
+.oku-btn-hero:hover {
+  border-color: var(--oku-coral);
+}
+
+.oku-icon-xs {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.oku-icon-sm {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.oku-icon-md {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+ * 2. UNIFIED TOP HEADER & CONSISTENT HUD (Streak + Yıldız + Yem)
+ * ============================================================================ */
+
+.oku-header {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px clamp(18px, 3.2vw, 40px) 10px;
+}
+
+.oku-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.oku-brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 4px 4px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #ffffff;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.oku-brand-btn:not(.oku-brand-static):hover {
+  transform: translateY(-1px);
+  opacity: 0.94;
+}
+
+.oku-brand-static {
+  cursor: default;
+}
+
+.oku-brand-shell {
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 3px 8px rgb(0 24 64 / 35%));
+}
+
+.oku-brand-name {
+  font-size: clamp(1.35rem, 2.1vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgb(0 20 56 / 35%);
+  border-bottom: 3px solid rgb(164 231 255 / 75%);
+  padding-bottom: 2px;
+}
+
+.oku-hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.oku-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  min-width: 82px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 72%);
+  background: rgb(6 46 98 / 72%);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgb(0 18 52 / 28%);
+}
+
+.oku-hud-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.oku-hud-num {
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* ============================================================================
+ * 3. UNIFIED BOTTOM NAVIGATION DOCK (No "İlerlemem" anywhere!)
+ * ============================================================================ */
+
+.oku-dock {
+  position: relative;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 auto 22px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 90%);
+  background: var(--cream);
+  box-shadow: var(--oku-shadow-lg);
+}
+
+.oku-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mint-ink);
+  font-size: 0.98rem;
+  font-weight: 600;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.oku-dock-btn:hover {
+  background: rgb(205 239 225 / 55%);
+}
+
+.oku-dock-btn.is-active {
+  background: var(--mint);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgb(35 112 90 / 32%);
+}
+
+.oku-dock-btn:active {
   transform: scale(0.97);
 }
 
-.hotspot-shop-sign {
-  border-radius: 1.6cqi;
+.oku-dock-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
-.hotspot-feed-btn:hover {
-  box-shadow: 0 0 1.8cqi rgb(255 215 95 / 70%);
+.oku-dock-sep {
+  width: 1.5px;
+  height: 24px;
+  background: rgb(20 69 58 / 16%);
+  border-radius: 2px;
 }
 
-.hotspot-fish {
-  border-radius: 50%;
-}
+/* ============================================================================
+ * 4. FULL-VIEWPORT SCREEN SHELLS & SHARED AMBIENT OCEAN LAYERS
+ * ============================================================================ */
 
-.hotspot-fish:hover {
-  background: radial-gradient(circle, rgb(255 255 255 / 22%) 0%, transparent 72%);
-  transform: scale(1.06);
-}
-
-.day-done-badge {
-  position: absolute;
-  right: 12%;
-  top: 6%;
-  width: 2.8cqi;
-  height: 2.8cqi;
-  border-radius: 50%;
-  background: #3fb95b;
-  border: 0.24cqi solid #ffffff;
-  color: #ffffff;
-  font-size: 1.6cqi;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 0.25cqi 0.6cqi rgb(0 25 50 / 40%);
-}
-
-/* ---------- Aquarium Feeding Animation & Fish Speech ---------- */
-
-.fish-speech {
-  position: absolute;
-  z-index: 20;
-  transform: translate(-50%, -100%);
-  max-width: 26cqi;
-  padding: 0.7cqi 1.2cqi;
-  border-radius: 1.2cqi;
-  border: 0.2cqi solid #2e67a8;
-  background: rgb(255 248 236 / 96%);
-  color: var(--ocean-ink);
-  font-size: 1.2cqi;
-  line-height: 1.35;
-  box-shadow: 0 0.5cqi 1.4cqi rgb(3 24 62 / 42%);
-  animation: speechPop 0.2s ease-out both;
-  pointer-events: none;
-}
-
-@keyframes speechPop {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -84%) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -100%) scale(1);
-  }
-}
-
-.feed-animation-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 15;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.feed-pellet {
-  position: absolute;
-  top: 24%;
-  width: 0.75cqi;
-  height: 0.75cqi;
-  border-radius: 50%;
-  background: #f29d38;
-  border: 0.14cqi solid #8a4308;
-  animation: pelletSink 1.4s ease-in forwards;
-}
-
-@keyframes pelletSink {
-  0% {
-    transform: translateY(0) scale(0.9);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(24cqi) scale(0.75);
-    opacity: 0;
-  }
-}
-
-.feed-heart {
-  position: absolute;
-  color: #ff7ba9;
-  font-size: 1.8cqi;
-  text-shadow: 0 0.14cqi 0.3cqi rgb(40 10 30 / 45%);
-  animation: heartFloat 1.35s ease-out forwards;
-}
-
-@keyframes heartFloat {
-  0% {
-    transform: translateY(0) scale(0.6);
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-7cqi) scale(1.2);
-    opacity: 0;
-  }
-}
-
-/* ---------- Shop Interactive Overlays ---------- */
-
-.hotspot-tab {
-  border-radius: 1.6cqi 1.6cqi 0 0;
-}
-
-.hotspot-tab:hover {
-  background: rgb(255 255 255 / 14%);
-}
-
-.shop-tab-cover {
-  position: absolute;
-  z-index: 11;
+.oku-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 1.4cqi 1.4cqi 0.2cqi 0.2cqi;
-  border: 0.22cqi solid #f5d87e;
-  border-bottom: 0;
-  background: linear-gradient(180deg, #fff4d6 0%, #fde7b0 100%);
-  color: var(--ocean-ink);
-  font-size: 1.55cqi;
-  font-weight: 700;
-  pointer-events: none;
-  box-shadow: 0 -0.2cqi 0.8cqi rgb(255 224 128 / 45%);
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-x: hidden;
 }
 
-.hotspot-shop-tile {
-  border-radius: 1.8cqi;
+.oku-ocean-bg {
+  background: linear-gradient(
+    180deg,
+    #117ec4 0%,
+    #0a5aa1 26%,
+    #063b7a 68%,
+    #03204a 100%
+  );
 }
 
-.hotspot-shop-tile:hover {
-  background: rgb(255 250 220 / 12%);
-  box-shadow: 0 0 0 0.24cqi rgb(255 232 140 / 75%);
+.oku-cabin-bg {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 2.2%) 0 2px,
+      transparent 2px 96px
+    ),
+    radial-gradient(ellipse at 50% 10%, #244f94 0%, #15346d 55%, #0c224d 100%);
 }
 
-.hotspot-shop-tile-selected {
-  box-shadow:
-    0 0 0 0.32cqi #ffe066,
-    0 0 1.6cqi rgb(255 224 102 / 85%);
-}
-
-.tile-owned-badge {
-  position: absolute;
-  top: 0.55cqi;
-  right: 0.65cqi;
-  width: 2.1cqi;
-  height: 2.1cqi;
-  border-radius: 50%;
-  background: #3fb95b;
-  border: 0.2cqi solid #ffffff;
-  color: #ffffff;
-  font-size: 1.2cqi;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 0.16cqi 0.45cqi rgb(0 20 50 / 35%);
-}
-
-.hotspot-buy-btn {
-  border-radius: 999px;
-}
-
-.hotspot-buy-btn:hover {
-  background: rgb(255 255 255 / 14%);
-  box-shadow: 0 0 1.5cqi rgb(255 220 100 / 70%);
-  transform: scale(1.02);
-}
-
-.hotspot-buy-owned {
-  background: linear-gradient(180deg, #52c872 0%, #37a556 100%);
-  border: 0.2cqi solid #236e38;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.buy-owned-label {
-  color: #ffffff;
-  font-size: 1.55cqi;
-  font-weight: 700;
-  text-shadow: 0 0.1cqi 0.2cqi rgb(0 40 15 / 35%);
-}
-
-/* Seamless preview panel patch on shop.jpeg when another fish is selected */
-.shop-preview-patch {
-  position: absolute;
-  z-index: 12;
-  left: 70.35%;
-  top: 28.4%;
-  width: 23.6%;
-  height: 48.2%;
-  padding: 0.9cqi 1.1cqi 1.1cqi;
-  border-radius: 1.8cqi;
-  background: var(--ocean-cream);
+.oku-main {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 6px clamp(18px, 3vw, 40px) 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  text-align: center;
-}
-
-.shop-preview-water {
-  width: 100%;
-  height: 46%;
-  border-radius: 1.3cqi;
-  overflow: hidden;
-  border: 0.2cqi solid #b3daf7;
-  background: linear-gradient(180deg, #3da7e8 0%, #1d75c9 100%);
-  display: flex;
-  align-items: center;
   justify-content: center;
 }
 
-.shop-preview-water img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.oku-title-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 34px;
+  border-radius: 999px;
+  border: 3px solid rgb(205 239 225 / 90%);
+  background: var(--cream);
+  color: var(--mint-ink);
+  box-shadow: var(--oku-shadow-md);
+  margin-bottom: 22px;
 }
 
-.shop-preview-title {
-  margin: 0.35cqi 0 0;
-  color: var(--ocean-ink);
-  font-size: 1.65cqi;
+.oku-title-banner h1 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
   font-weight: 700;
   line-height: 1.2;
 }
 
-.shop-wave {
-  color: #5caee8;
-}
-
-.shop-preview-desc {
-  margin: 0;
-  width: 100%;
-  padding: 0.65cqi 0.85cqi;
-  border-radius: 0.9cqi;
-  background: #ede6e3;
-  color: #2f4566;
-  font-size: 1.12cqi;
-  line-height: 1.38;
-}
-
-.shop-preview-buy {
-  width: 88%;
-  padding: 0.65cqi 1cqi;
-  border-radius: 999px;
-  border: 0.22cqi solid #b77718;
-  background: linear-gradient(180deg, #ffe277 0%, #f7be42 100%);
-  color: var(--ocean-ink);
-  font-size: 1.45cqi;
+.banner-wave {
+  color: #3faae3;
+  font-size: 1.4rem;
   font-weight: 700;
-  box-shadow: 0 0.22cqi 0 #c9861c;
-  transition: transform 0.12s ease, filter 0.12s ease;
 }
 
-.shop-preview-buy:hover {
-  filter: brightness(1.05);
-  transform: translateY(-0.1cqi);
-}
-
-.shop-preview-buy:active {
-  transform: scale(0.97);
-}
-
-.shop-preview-buy-owned {
-  border-color: #236e38;
-  background: linear-gradient(180deg, #52c872 0%, #37a556 100%);
-  color: #ffffff;
-  box-shadow: 0 0.22cqi 0 #236e38;
-}
-
-/* Subpanels for Yemler & Dekorasyonlar inside shop frame */
-.shop-subpanel {
+.ocean-surface-caustic {
   position: absolute;
-  z-index: 12;
-  left: 20.1%;
-  top: 29.8%;
-  width: 74.3%;
-  height: 47.4%;
-  display: grid;
-  grid-template-columns: 1.75fr 1fr;
-  gap: 1.3cqi;
-  padding: 1.1cqi;
-  border-radius: 1.8cqi;
-  background: #36508b;
-  box-shadow: inset 0 0 0 0.22cqi #5673b3;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 130px;
+  background: radial-gradient(
+    ellipse 60% 100% at 50% -20%,
+    rgb(168 238 255 / 45%) 0%,
+    rgb(72 192 245 / 18%) 48%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
 }
 
-.shop-subgrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1cqi;
-  align-content: start;
-}
-
-.shop-subcard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35cqi;
-  padding: 1cqi 0.8cqi;
-  border-radius: 1.4cqi;
-  border: 0.24cqi solid transparent;
-  background: var(--ocean-cream);
-  color: var(--ocean-ink);
-  text-align: center;
-  transition: transform 0.12s ease, box-shadow 0.14s ease;
-}
-
-.shop-subcard:hover {
-  transform: translateY(-0.15cqi);
-}
-
-.shop-subcard.is-selected {
-  border-color: #ffd95e;
-  box-shadow: 0 0 1.4cqi rgb(255 217 94 / 75%);
-}
-
-.shop-subcard-icon {
-  font-size: 2.8cqi;
-  line-height: 1;
-}
-
-.shop-subcard-name {
-  font-size: 1.25cqi;
-  font-weight: 700;
-}
-
-.shop-subcard-amount {
-  font-size: 1.05cqi;
-  color: #2166a8;
-  font-weight: 600;
-}
-
-.shop-subcard-price {
-  padding: 0.22cqi 0.85cqi;
-  border-radius: 999px;
-  background: #fce4a6;
-  color: #6b4100;
-  font-size: 1.18cqi;
-  font-weight: 700;
-}
-
-.shop-subpreview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.1cqi;
-  border-radius: 1.5cqi;
-  background: var(--ocean-cream);
-  text-align: center;
-}
-
-.shop-subpreview-art {
-  width: 100%;
-  height: 44%;
-  border-radius: 1.2cqi;
-  background: linear-gradient(180deg, #43b0ee 0%, #1c6ec4 100%);
-  display: grid;
-  place-items: center;
-  font-size: 5cqi;
-}
-
-/* ---------- Toast Notification ---------- */
-
-.okuyanus-toast {
+.ocean-sunrays {
   position: absolute;
-  z-index: 30;
+  inset: 0;
+  background:
+    linear-gradient(108deg, transparent 14%, rgb(166 236 255 / 14%) 22%, transparent 32%),
+    linear-gradient(102deg, transparent 38%, rgb(166 236 255 / 18%) 48%, transparent 58%),
+    linear-gradient(94deg, transparent 62%, rgb(166 236 255 / 13%) 72%, transparent 82%);
+  mask-image: linear-gradient(180deg, rgb(0 0 0 / 90%) 0%, transparent 78%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ocean-sunrays-deep {
+  opacity: 0.78;
+}
+
+.oku-seabed-svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(120px, 19vh, 210px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.decor-creature {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 8px 16px rgb(2 20 52 / 28%));
+}
+
+.oku-toast {
+  position: fixed;
+  z-index: 60;
+  top: 76px;
   left: 50%;
-  top: 12.5%;
   transform: translateX(-50%);
-  max-width: 62cqi;
-  padding: 0.85cqi 1.8cqi;
+  padding: 10px 24px;
   border-radius: 999px;
-  border: 0.22cqi solid #ffe184;
-  background: rgb(11 54 110 / 94%);
+  border: 2px solid var(--mint-light);
+  background: rgb(11 52 102 / 94%);
   color: #ffffff;
-  font-size: 1.45cqi;
+  font-size: 0.98rem;
   font-weight: 600;
-  text-align: center;
-  box-shadow: 0 0.6cqi 1.8cqi rgb(0 16 48 / 55%);
-  animation: toastSlide 0.22s ease-out both;
+  box-shadow: var(--oku-shadow-md);
+  animation: okuToastIn 0.2s ease-out both;
   pointer-events: none;
 }
 
-@keyframes toastSlide {
+@keyframes okuToastIn {
   from {
     opacity: 0;
-    transform: translate(-50%, -0.8cqi);
+    transform: translate(-50%, -8px);
   }
   to {
     opacity: 1;
@@ -776,312 +457,1429 @@
   }
 }
 
-/* ---------- Okuyanus Modals (İlerlemem / Yakında) ---------- */
+/* ============================================================================
+ * 5. KRILLION-STYLE CONTINUOUS VERTICAL OCEAN WORLD (Start <-> Daily)
+ * ============================================================================ */
 
-.okuyanus-modal-backdrop {
-  position: absolute;
+.ocean-world-viewport {
+  position: fixed;
   inset: 0;
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  padding: 2cqi;
-  background: rgb(4 24 58 / 68%);
-  backdrop-filter: blur(4px);
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--oku-water-abyss);
 }
 
-.okuyanus-modal {
-  width: min(46cqi, 92%);
-  padding: 2cqi 2.2cqi;
-  border-radius: 2cqi;
-  border: 0.3cqi solid #f5d882;
-  background: var(--ocean-cream-warm);
-  color: var(--ocean-ink);
-  box-shadow: 0 1.4cqi 3.6cqi rgb(0 15 44 / 60%);
+.ocean-world-track {
+  position: relative;
+  width: 100%;
+  height: 200vh;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: transform 1.2s cubic-bezier(0.22, 0.85, 0.25, 1);
 }
 
-.okuyanus-modal-header {
-  display: flex;
+.ocean-world-track.is-submerged {
+  transform: translate3d(0, -100vh, 0);
+}
+
+.ocean-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Krillion-inspired subtle depth meter pill during dive */
+.depth-indicator {
+  position: fixed;
+  right: 26px;
+  top: 50%;
+  z-index: 50;
+  transform: translateY(-50%) translateX(18px);
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1cqi;
-  margin-bottom: 1.1cqi;
-}
-
-.okuyanus-modal-header h2 {
-  margin: 0;
-  font-size: 2.05cqi;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 65%);
+  background: rgb(4 36 82 / 72%);
+  backdrop-filter: blur(8px);
+  color: #dff7ff;
+  font-size: 0.95rem;
   font-weight: 700;
-  color: var(--ocean-ink);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
 }
 
-.okuyanus-modal-close {
-  width: 2.8cqi;
-  height: 2.8cqi;
+.depth-indicator.is-visible {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.depth-dot {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  border: 0.16cqi solid #c7d9ee;
-  background: #eef5fc;
-  color: var(--ocean-ink);
-  font-size: 1.35cqi;
-  display: grid;
-  place-items: center;
+  background: #78e4ff;
+  box-shadow: 0 0 10px #78e4ff;
 }
 
-.okuyanus-modal-note {
-  margin: 0.6cqi 0 1.4cqi;
-  color: #344d70;
-  font-size: 1.32cqi;
-  line-height: 1.5;
+/* --- Surface Half (0vh - 100vh) --- */
+
+.ocean-surface {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(
+    180deg,
+    var(--oku-sky-top) 0%,
+    var(--oku-sky-mid) 30%,
+    var(--oku-sky-low) 51%,
+    var(--oku-water-top) 51%,
+    #0b66b0 100%
+  );
 }
 
-.progress-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.9cqi;
-  margin-bottom: 1.2cqi;
+.sky-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52vh;
+  pointer-events: none;
+  z-index: 1;
 }
 
-.progress-stat {
+.sun-orb {
+  position: absolute;
+  right: clamp(32px, 8vw, 130px);
+  top: clamp(24px, 5vh, 52px);
+  width: clamp(76px, 8vw, 118px);
+  height: clamp(76px, 8vw, 118px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #fff6ba 0%, #ffe06b 68%, #f8c445 100%);
+  box-shadow:
+    0 0 0 14px rgb(255 236 148 / 26%),
+    0 0 60px rgb(255 228 118 / 72%);
+}
+
+.cloud {
+  position: absolute;
+  filter: drop-shadow(0 6px 14px rgb(46 135 204 / 15%));
+}
+
+.cloud-1 {
+  top: 10%;
+  left: 11%;
+  width: clamp(130px, 15vw, 210px);
+  animation: cloudDrift 28s ease-in-out infinite alternate;
+}
+
+.cloud-2 {
+  top: 22%;
+  right: 22%;
+  width: clamp(100px, 11vw, 155px);
+  animation: cloudDrift 34s ease-in-out infinite alternate-reverse;
+}
+
+.cloud-3 {
+  top: 28%;
+  left: 2%;
+  width: clamp(95px, 10vw, 145px);
+  animation: cloudDrift 24s ease-in-out infinite alternate;
+}
+
+@keyframes cloudDrift {
+  from {
+    transform: translateX(-12px);
+  }
+  to {
+    transform: translateX(18px);
+  }
+}
+
+.surface-hero {
+  position: relative;
+  z-index: 10;
+  height: 49vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.9cqi 0.6cqi;
-  border-radius: 1.2cqi;
-  background: #eaf4ff;
-  border: 0.15cqi solid #bed8f5;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px 20px 0;
+  text-align: center;
 }
 
-.progress-stat-num {
-  font-size: 1.65cqi;
-  font-weight: 700;
-  color: var(--ocean-ink);
-}
-
-.progress-stat-label {
-  font-size: 1.05cqi;
-  color: #466185;
-}
-
-.progress-recent {
-  margin-bottom: 1.2cqi;
-}
-
-.progress-recent h3 {
-  margin: 0 0 0.6cqi;
-  font-size: 1.3cqi;
-  color: var(--ocean-ink);
-}
-
-.progress-recent ul {
+.hero-logo {
   margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.45cqi;
+  font-size: clamp(3rem, 6.8vw, 5.2rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  color: #ffffff;
+  -webkit-text-stroke: 3px var(--oku-coral);
+  paint-order: stroke fill;
+  text-shadow:
+    0 5px 0 #4ba6e3,
+    0 12px 28px rgb(16 68 128 / 22%);
 }
 
-.progress-recent li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.55cqi 0.9cqi;
-  border-radius: 0.9cqi;
-  background: #ffffff;
-  font-size: 1.15cqi;
-}
-
-.okuyanus-modal-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8cqi;
-  justify-content: flex-end;
-}
-
-.okuyanus-pill-btn {
+.hero-tagline {
+  margin: 0 0 8px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5cqi;
-  padding: 0.7cqi 1.5cqi;
-  border-radius: 999px;
-  border: 0.2cqi solid transparent;
-  font-size: 1.28cqi;
-  font-weight: 700;
-  cursor: pointer;
+  gap: 10px;
+  color: #134473;
+  font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+  font-weight: 600;
 }
 
-.okuyanus-pill-primary {
-  background: linear-gradient(180deg, #ffe277 0%, #f7be42 100%);
-  border-color: #b77718;
-  color: var(--ocean-ink);
+.tagline-wave {
+  color: #188ec9;
+  font-size: 1.25em;
 }
 
-.okuyanus-pill-secondary {
-  background: #e6f0fa;
-  border-color: #b7d2ef;
-  color: var(--ocean-ink);
-}
-
-/* ---------- Live Reading Demo Framed in Okuyanus Ocean World ---------- */
-
-.okuyanus-reading-shell {
+/* Waterline waves & bobbing boat */
+.waterline-band {
   position: relative;
-  min-height: 100vh;
-  background: radial-gradient(
-    ellipse at 50% -10%,
-    #1ca0df 0%,
-    #0a5fa3 26%,
-    #063a75 62%,
+  z-index: 6;
+  width: 100%;
+  height: 76px;
+  margin-top: -36px;
+  flex-shrink: 0;
+}
+
+.surface-boat {
+  position: absolute;
+  left: clamp(28px, 11vw, 190px);
+  bottom: 24px;
+  width: clamp(96px, 9.5vw, 142px);
+  z-index: 7;
+  animation: boatBob 3.8s ease-in-out infinite;
+}
+
+@keyframes boatBob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+
+.wave-svg {
+  position: absolute;
+  bottom: 0;
+  left: -4%;
+  width: 108%;
+  height: 76px;
+}
+
+.wave-back {
+  animation: waveSway 7s ease-in-out infinite alternate;
+}
+
+.wave-front {
+  animation: waveSway 5.4s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes waveSway {
+  from {
+    transform: translateX(-1.8%);
+  }
+  to {
+    transform: translateX(1.8%);
+  }
+}
+
+/* Upper underwater preview zone seamlessly leading to Daily */
+.surface-underwater {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  background: linear-gradient(180deg, #1589ce 0%, #0d6cb5 58%, #0b60a8 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: clamp(24px, 5vh, 48px);
+}
+
+.surface-fish-left {
+  left: clamp(32px, 16vw, 240px);
+  top: 26%;
+  width: clamp(74px, 7.5vw, 112px);
+  animation: gentleSwim 5.2s ease-in-out infinite;
+}
+
+.surface-jelly-right {
+  right: clamp(32px, 15vw, 220px);
+  top: 18%;
+  width: clamp(58px, 5.5vw, 84px);
+  animation: gentleBob 4.6s ease-in-out infinite;
+}
+
+.dive-prompt {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.dive-chevrons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.dive-chevron {
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
+  color: #ccf3ff;
+  animation: chevronPulse 1.8s ease-in-out infinite;
+}
+
+.dive-chevron.c1 {
+  animation-delay: 0s;
+}
+.dive-chevron.c2 {
+  animation-delay: 0.22s;
+}
+.dive-chevron.c3 {
+  animation-delay: 0.44s;
+}
+
+@keyframes chevronPulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(4px);
+  }
+}
+
+/* --- Underwater Daily Half (100vh - 200vh) --- */
+
+.ocean-daily {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* Exact color match at top edge (#0b60a8) so 100vh seam is 100% invisible! */
+  background: linear-gradient(
+    180deg,
+    #0b60a8 0%,
+    #084d92 32%,
+    #05356f 72%,
     #031f49 100%
   );
-  padding: 20px 20px 52px;
-  overflow-x: hidden;
 }
 
-.okuyanus-reading-rays {
-  position: fixed;
+.ocean-daily-caustic {
+  opacity: 0;
+  transition: opacity 0.85s ease 0.35s;
+}
+
+.ocean-daily-caustic.is-visible {
+  opacity: 1;
+}
+
+.ocean-bubbles {
+  position: absolute;
   inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    102deg,
-    rgb(148 232 255 / 0%) 0 90px,
-    rgb(148 232 255 / 6%) 90px 140px
-  );
-  mask-image: linear-gradient(180deg, rgb(0 0 0 / 85%) 0%, transparent 65%);
+  z-index: 2;
 }
 
-.okuyanus-reading-inner {
+.ocean-bubble {
+  position: absolute;
+  bottom: -24px;
+  border-radius: 50%;
+  border: 2px solid rgb(196 242 255 / 55%);
+  background: rgb(164 234 255 / 14%);
+  animation: bubbleRise linear infinite;
+}
+
+@keyframes bubbleRise {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-102vh) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.daily-whale {
+  right: clamp(24px, 7vw, 120px);
+  top: clamp(76px, 11vh, 112px);
+  width: clamp(148px, 16vw, 224px);
+  animation: gentleSwim 6.4s ease-in-out infinite;
+}
+
+.daily-jelly {
+  right: clamp(190px, 26vw, 410px);
+  top: clamp(170px, 28vh, 250px);
+  width: clamp(48px, 4.6vw, 68px);
+  animation: gentleBob 4.8s ease-in-out infinite;
+}
+
+.daily-clownfish {
+  left: clamp(32px, 10vw, 150px);
+  bottom: clamp(120px, 20vh, 190px);
+  width: clamp(68px, 6.8vw, 96px);
+  animation: gentleSwim 5s ease-in-out infinite reverse;
+}
+
+@keyframes gentleSwim {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(10px, -9px);
+  }
+}
+
+@keyframes gentleBob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+/* Curved 4-island Daily map */
+.daily-map-stage {
   position: relative;
-  z-index: 1;
-  max-width: 880px;
+  z-index: 10;
+  flex: 1;
+  width: 100%;
+  max-width: 1260px;
   margin: 0 auto;
-}
-
-.okuyanus-reading-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 22px;
-}
-
-.okuyanus-reading-brand {
+  padding: 10px clamp(16px, 3vw, 44px);
   display: flex;
   align-items: center;
-  gap: 14px;
+  justify-content: center;
 }
 
-.okuyanus-back-pill {
-  display: inline-flex;
+.daily-path-svg {
+  position: absolute;
+  inset: 14% 4%;
+  width: 92%;
+  height: 72%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.daily-islands-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr));
+  gap: clamp(14px, 2.4vw, 34px);
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 18px;
-  border-radius: 999px;
-  border: 2px solid #f4d67c;
-  background: var(--ocean-cream-warm);
-  color: var(--ocean-ink);
-  font-size: 0.98rem;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgb(0 18 52 / 28%);
-  transition: transform 0.12s ease;
 }
 
-.okuyanus-back-pill:hover {
-  transform: translateY(-1px);
+.island-slot-1 {
+  transform: translateY(-54px);
+}
+.island-slot-2 {
+  transform: translateY(28px);
+}
+.island-slot-3 {
+  transform: translateY(58px);
+}
+.island-slot-4 {
+  transform: translateY(18px);
 }
 
-.okuyanus-brand-title {
+.island-card {
+  position: relative;
+  width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
+  padding: 12px 10px 20px;
+  border: 0;
+  border-radius: 28px;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.island-card:hover {
+  transform: translateY(-7px);
+}
+
+.island-card:focus-visible {
+  outline: 4px solid #ffe47a;
+  outline-offset: 4px;
+}
+
+.island-art-wrap {
+  position: relative;
+  z-index: 3;
+  height: clamp(86px, 12vh, 118px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: -14px;
+}
+
+.island-art {
+  width: clamp(88px, 10vw, 122px);
+  height: auto;
+  filter: drop-shadow(0 8px 14px rgb(2 20 56 / 34%));
+}
+
+.island-reef-base {
+  position: relative;
+  z-index: 2;
+  width: min(210px, 94%);
+  height: 54px;
+  border-radius: 50% / 62%;
+  background: linear-gradient(180deg, #52b7ef 0%, #2678c4 44%, #184e94 100%);
+  border: 3px solid rgb(154 226 255 / 65%);
+  box-shadow: 0 12px 24px rgb(2 20 56 / 45%);
+}
+
+.island-active .island-reef-base {
+  border-color: var(--oku-gold);
+  box-shadow:
+    0 0 0 4px rgb(255 218 102 / 32%),
+    0 10px 30px var(--oku-gold-glow);
+}
+
+.island-label {
+  position: relative;
+  z-index: 4;
+  margin-top: -32px;
+  min-width: 124px;
+  pointer-events: none;
+}
+
+.island-badge {
+  position: relative;
+  z-index: 5;
+  margin-top: -10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--oku-shadow-sm);
+}
+
+.island-badge-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.island-badge-done {
+  background: #2f9e5b;
   color: #ffffff;
 }
 
-.okuyanus-shell-icon {
-  font-size: 1.6rem;
+.island-badge-play {
+  background: var(--oku-gold);
+  color: var(--oku-navy);
 }
 
-.okuyanus-brand-title h1 {
-  margin: 0;
-  font-size: 1.55rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-decoration: underline;
-  text-decoration-color: rgb(146 226 255 / 70%);
-  text-underline-offset: 6px;
+.island-badge-lock {
+  background: #9db6d4;
+  color: #214068;
 }
 
-.okuyanus-reading-hud {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+/* ============================================================================
+ * 6. ACTIVITIES SCREEN (Etkinlikler)
+ * ============================================================================ */
+
+.act-main {
   gap: 10px;
 }
 
-.okuyanus-hud-pill {
-  display: inline-flex;
+.act-grid {
+  width: 100%;
+  max-width: 1060px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(220px, 1fr));
+  gap: clamp(18px, 3vw, 40px);
+  align-items: end;
+  margin-top: 8px;
+}
+
+.act-island-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 6px 16px;
-  border-radius: 999px;
-  border: 2px solid rgb(255 255 255 / 80%);
-  background: rgb(7 74 142 / 78%);
-  color: #ffffff;
-  font-size: 1rem;
-  font-weight: 600;
+  padding: 18px 14px 20px;
+  border: 0;
+  border-radius: 28px;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.18s ease;
 }
 
-.okuyanus-hud-link {
-  background: rgb(255 248 236 / 95%);
-  color: var(--ocean-ink);
-  border-color: #f4d67c;
-  transition: transform 0.12s ease;
+.act-island-card:hover {
+  transform: translateY(-8px);
 }
 
-.okuyanus-hud-link:hover {
-  transform: translateY(-1px);
+.act-island-card:focus-visible {
+  outline: 4px solid #ffe47a;
+  outline-offset: 4px;
 }
 
-/* Give the dyslexia-friendly reading card an Okuyanus ocean frame while
-   keeping its warm high-contrast interior untouched for reading comfort. */
-.okuyanus-reading-content .screen {
-  border: 4px solid #f7e4be;
-  box-shadow: 0 16px 42px rgb(0 18 52 / 42%);
+.act-island-art {
+  position: relative;
+  z-index: 3;
+  height: clamp(104px, 15vh, 142px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: -16px;
 }
 
-.okuyanus-reward-banner {
+.act-art-svg {
+  width: clamp(112px, 12vw, 152px);
+  height: auto;
+  filter: drop-shadow(0 10px 18px rgb(2 20 56 / 35%));
+}
+
+.act-reef-shelf {
+  position: relative;
+  z-index: 2;
+  width: min(260px, 95%);
+  height: 62px;
+  border-radius: 50% / 64%;
+  background: linear-gradient(180deg, #52b7ef 0%, #2678c4 44%, #184e94 100%);
+  border: 3px solid rgb(154 226 255 / 65%);
+  box-shadow: 0 14px 28px rgb(2 20 56 / 45%);
+}
+
+.act-island-featured .act-reef-shelf {
+  border-color: var(--oku-gold);
+  box-shadow:
+    0 0 0 4px rgb(255 218 102 / 26%),
+    0 14px 32px var(--oku-gold-glow);
+}
+
+.act-card-pill {
+  position: relative;
+  z-index: 4;
+  margin-top: -36px;
+  min-width: 210px;
+  pointer-events: none;
+}
+
+.act-jelly {
+  right: clamp(22px, 5vw, 76px);
+  top: 15%;
+  width: clamp(60px, 5.5vw, 84px);
+  animation: gentleBob 4.8s ease-in-out infinite;
+}
+
+.act-clownfish {
+  left: clamp(24px, 8vw, 120px);
+  bottom: 18%;
+  width: clamp(72px, 6.8vw, 98px);
+  animation: gentleSwim 5.4s ease-in-out infinite;
+}
+
+.act-turtle {
+  right: clamp(40px, 14vw, 220px);
+  bottom: 16%;
+  width: clamp(86px, 8vw, 118px);
+  animation: gentleSwim 6.2s ease-in-out infinite reverse;
+}
+
+.act-clam {
+  left: 50%;
+  bottom: 108px;
+  transform: translateX(-50%);
+  width: clamp(74px, 7vw, 102px);
+}
+
+/* ============================================================================
+ * 7. AQUARIUM SCREEN (Akvaryumum — full viewport, zero İlerlemem)
+ * ============================================================================ */
+
+.aqua-main {
+  max-width: 1420px;
+  gap: 8px;
+}
+
+.aqua-workspace {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 236px;
+  gap: clamp(16px, 2.2vw, 28px);
+  align-items: center;
+}
+
+.aqua-left-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.cabin-porthole {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  padding: 12px;
+  background: linear-gradient(145deg, #d79c5e 0%, #8a562a 100%);
+  box-shadow:
+    inset 0 2px 4px rgb(255 240 210 / 50%),
+    0 10px 24px rgb(0 14 40 / 45%);
+}
+
+.porthole-water {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 40% 25%, #5ad1ff 0%, #177bc2 60%, #0a4282 100%);
+  border: 3px solid #593317;
+}
+
+.porthole-bubble {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 70%);
+}
+
+.porthole-bubble.b1 {
+  width: 12px;
+  height: 12px;
+  left: 24px;
+  top: 26px;
+}
+
+.porthole-bubble.b2 {
+  width: 8px;
+  height: 8px;
+  right: 26px;
+  top: 48px;
+}
+
+.porthole-fish {
+  position: absolute;
+  left: 34px;
+  bottom: 30px;
+  width: 28px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgb(7 58 118 / 45%);
+}
+
+.aqua-shop-btn {
+  width: 100%;
+}
+
+/* Main glass tank */
+.aqua-tank-frame {
+  width: 100%;
+  height: clamp(360px, 56vh, 520px);
+  padding: 14px;
+  border-radius: 34px;
+  background: linear-gradient(145deg, #c69160 0%, #6f4830 55%, #9c6f48 100%);
+  box-shadow:
+    inset 0 2px 4px rgb(255 236 205 / 45%),
+    0 18px 42px rgb(0 12 38 / 52%);
+}
+
+.aqua-tank-water {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 3px solid rgb(162 232 255 / 75%);
+  background: linear-gradient(
+    180deg,
+    #45c2f2 0%,
+    #1984cc 28%,
+    #0b569e 76%,
+    #083b75 100%
+  );
+  box-shadow: inset 0 0 36px rgb(4 30 70 / 42%);
+}
+
+.aqua-tank-surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  background: radial-gradient(
+    ellipse 60% 100% at 50% 0%,
+    rgb(220 251 255 / 72%) 0%,
+    rgb(112 222 255 / 22%) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.aqua-tank-rays {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(108deg, transparent 15%, rgb(206 247 255 / 20%) 26%, transparent 36%),
+    linear-gradient(98deg, transparent 42%, rgb(206 247 255 / 22%) 52%, transparent 62%),
+    linear-gradient(88deg, transparent 66%, rgb(206 247 255 / 16%) 76%, transparent 86%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 78%);
+  pointer-events: none;
+}
+
+.tank-fish-btn {
+  position: absolute;
+  z-index: 6;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  animation: fishDrift 4.8s ease-in-out infinite;
+  transition: filter 0.16s ease;
+}
+
+.tank-fish-btn:hover {
+  filter: drop-shadow(0 0 12px rgb(255 245 190 / 85%));
+}
+
+.tank-fish-btn:focus-visible {
+  outline: 3px solid #ffe47a;
+  border-radius: 16px;
+}
+
+.tank-fish-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@keyframes fishDrift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(12px, -8px);
+  }
+}
+
+.tank-speech {
+  position: absolute;
+  z-index: 14;
+  transform: translate(-50%, -100%);
+  max-width: 260px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 2px solid var(--mint-light);
+  background: var(--cream);
+  color: var(--mint-ink);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  box-shadow: var(--oku-shadow-md);
+  pointer-events: none;
+}
+
+.aqua-tank-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 78px;
+  background: linear-gradient(180deg, transparent 0%, #e9d29c 58%, #d2b274 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.tank-prop {
+  position: absolute;
+  bottom: 10px;
+}
+
+.tank-prop-coral {
+  left: 5%;
+  width: 78px;
+}
+
+.tank-prop-clam {
+  left: 24%;
+  width: 72px;
+}
+
+.tank-prop-star {
+  right: 32%;
+  width: 48px;
+}
+
+.tank-prop-chest {
+  right: 12%;
+  width: 82px;
+}
+
+/* Feeding burst animation */
+.feed-burst-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.feed-pellet {
+  position: absolute;
+  top: 10%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f5a038;
+  border: 2px solid #8a4408;
+  animation: pelletFall 1.4s ease-in forwards;
+}
+
+@keyframes pelletFall {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(230px);
+    opacity: 0;
+  }
+}
+
+.feed-heart {
+  position: absolute;
+  color: #ff7ba9;
+  font-size: 1.5rem;
+  text-shadow: 0 2px 6px rgb(40 10 30 / 40%);
+  animation: heartRise 1.3s ease-out forwards;
+}
+
+@keyframes heartRise {
+  0% {
+    transform: translateY(0) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-62px) scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* Right Feed Card (matches Reading card aesthetic!) */
+.aqua-feed-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 24px;
+  border: 3px solid rgb(205 239 225 / 90%);
+  background: var(--cream);
+  color: var(--mint-ink);
+  box-shadow: var(--oku-shadow-lg);
+}
+
+.feed-card-preview {
+  position: relative;
+  width: 100%;
+  height: 132px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #61ceff 0%, #1f7fc9 100%);
+  border: 2px solid #b5e0f8;
+}
+
+.feed-preview-fish {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.feed-mini-fish {
+  position: absolute;
+}
+
+.feed-mini-fish.f1 {
+  left: 12px;
+  top: 26px;
+  width: 66px;
+}
+
+.feed-mini-fish.f2 {
+  right: 12px;
+  top: 46px;
+  width: 64px;
+}
+
+.feed-mini-fish.f3 {
+  left: 44px;
+  bottom: 10px;
+  width: 58px;
+}
+
+.feed-preview-jar {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  width: 34px;
+  height: 34px;
+  transform: rotate(-28deg);
+}
+
+.feed-card-count {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ink-muted);
+}
+
+.aqua-feed-btn {
+  width: 100%;
+}
+
+/* ============================================================================
+ * 8. SHOP SCREEN (Balık Mağazası — crisp unified cards & buttons)
+ * ============================================================================ */
+
+.shop-main {
+  max-width: 1280px;
+  gap: 14px;
+}
+
+.shop-sign-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.shop-awning {
+  width: 240px;
+  height: 22px;
+  margin-bottom: -8px;
+  border-radius: 10px 10px 4px 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    #ee6d84 0 24px,
+    #fff4e8 24px 48px
+  );
+  box-shadow: 0 4px 10px rgb(0 16 44 / 28%);
+}
+
+.shop-title-banner {
+  margin-bottom: 0;
+}
+
+.shop-banner-fish {
+  width: 44px;
+  height: auto;
+}
+
+.shop-tabs {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.shop-board {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(280px, 1fr);
+  gap: 20px;
+  padding: 20px;
+  border-radius: 26px;
+  background: rgb(25 58 112 / 78%);
+  border: 2px solid rgb(164 220 255 / 35%);
+  box-shadow: var(--oku-shadow-lg);
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-content: start;
+}
+
+.shop-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 12px;
+  border-radius: 20px;
+  border: 3px solid transparent;
+  background: var(--cream);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: var(--oku-shadow-sm);
+  transition:
+    transform 0.14s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.shop-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--mint-light);
+}
+
+.shop-tile.is-selected {
+  border-color: var(--oku-gold);
+  box-shadow:
+    0 0 0 3px rgb(246 196 69 / 35%),
+    var(--oku-shadow-md);
+}
+
+.shop-owned-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--mint);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+.shop-tile-art {
+  width: 100%;
+  height: clamp(68px, 10vh, 92px);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #74d3ff 0%, #3a9ee8 100%);
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+
+.shop-tile-svg {
+  max-width: 84%;
+  max-height: clamp(56px, 8.2vh, 76px);
+  width: auto;
+  height: auto;
+}
+
+.shop-tile-jar {
+  width: 56px;
+  height: 56px;
+}
+
+.shop-tile-name {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--mint-ink);
+}
+
+.shop-tile-sub {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--mint);
+}
+
+.shop-price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ffefc2;
+  color: #6f4200;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+/* Right Shop Preview Card */
+.shop-preview-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 22px;
+  border: 3px solid rgb(205 239 225 / 90%);
+  background: var(--cream);
+  color: var(--ink);
+  text-align: center;
+}
+
+.shop-preview-stage {
+  width: 100%;
+  height: clamp(132px, 20vh, 175px);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #56c8ff 0%, #1c78cc 100%);
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  box-shadow: inset 0 0 24px rgb(4 36 84 / 24%);
+}
+
+.shop-preview-svg {
+  max-width: 78%;
+  max-height: 142px;
+  width: auto;
+  height: auto;
+}
+
+.shop-preview-jar {
+  width: 92px;
+  height: 92px;
+}
+
+.shop-preview-heading {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--mint-ink);
+}
+
+.shop-preview-desc {
+  margin: 0;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--ink-muted);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.shop-buy-btn {
+  width: 100%;
+}
+
+/* ============================================================================
+ * 9. LIVE READING SCREEN SHELL (Focused — no Aquarium shortcut)
+ * ============================================================================ */
+
+.oku-reading-shell {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(
+    180deg,
+    #117ec4 0%,
+    #0a5aa1 24%,
+    #063b7a 66%,
+    #03204a 100%
+  );
+  padding-bottom: 52px;
+}
+
+.oku-reading-content {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 860px;
+  margin: 12px auto 0;
+  padding: 0 20px;
+}
+
+.oku-reading-content .screen {
+  border: 3px solid rgb(205 239 225 / 90%);
+  box-shadow: var(--oku-shadow-lg);
+}
+
+.oku-reward-banner {
+  margin-bottom: 18px;
+  padding: 14px 22px;
+  border-radius: 18px;
+  border: 3px solid var(--oku-gold);
+  background: var(--cream);
+  color: var(--mint-ink);
+  font-size: 1.02rem;
+  font-weight: 500;
+  box-shadow: var(--oku-shadow-md);
+}
+
+/* ============================================================================
+ * 10. MODALS (Unified style)
+ * ============================================================================ */
+
+.oku-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(4 24 58 / 65%);
+  backdrop-filter: blur(5px);
+}
+
+.oku-modal {
+  width: min(500px, 100%);
+  padding: 26px 28px;
+  border-radius: 24px;
+  border: 3px solid var(--mint-light);
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: var(--oku-shadow-lg);
+}
+
+.oku-modal-header {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 18px;
-  padding: 14px 20px;
-  border-radius: 18px;
-  border: 3px solid #ffe07d;
-  background: linear-gradient(90deg, #fff5d6 0%, #fffaf0 100%);
-  color: var(--ocean-ink);
-  font-size: 1.02rem;
-  box-shadow: 0 8px 24px rgb(0 18 52 / 28%);
+  margin-bottom: 12px;
 }
 
-.okuyanus-pill-sm {
-  padding: 8px 16px;
-  font-size: 0.95rem;
+.oku-modal-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--mint-ink);
 }
 
-/* ---------- Reduced Motion ---------- */
+.oku-modal-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--mint-light);
+  background: #ffffff;
+  color: var(--mint-ink);
+  font-size: 1.1rem;
+  display: grid;
+  place-items: center;
+}
+
+.oku-modal-note {
+  margin: 0 0 22px;
+  color: var(--ink-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.oku-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ============================================================================
+ * 11. RESPONSIVE & REDUCED MOTION
+ * ============================================================================ */
+
+@media (max-width: 1024px) {
+  .aqua-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .aqua-left-col {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .cabin-porthole {
+    display: none;
+  }
+
+  .aqua-shop-btn {
+    width: auto;
+  }
+
+  .aqua-feed-card {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .feed-card-preview {
+    width: 180px;
+    height: 92px;
+    flex-shrink: 0;
+  }
+
+  .aqua-feed-btn {
+    width: auto;
+  }
+
+  .shop-board {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .daily-islands-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .island-slot-1,
+  .island-slot-2,
+  .island-slot-3,
+  .island-slot-4 {
+    transform: none;
+  }
+
+  .daily-path-svg {
+    display: none;
+  }
+
+  .act-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .shop-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .oku-header {
+    flex-wrap: wrap;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .stage-fade-in,
-  .stage-diving-out,
-  .stage-dived-in,
-  .dive-water-veil,
-  .dive-wave-crest,
-  .dive-bubble,
-  .ambient-bubble,
+  .ocean-world-track {
+    transition-duration: 0.01ms;
+  }
+
+  .cloud,
+  .surface-boat,
+  .wave-back,
+  .wave-front,
+  .dive-chevron,
+  .ocean-bubble,
+  .decor-creature,
+  .tank-fish-btn,
   .feed-pellet,
   .feed-heart {
     animation: none;
