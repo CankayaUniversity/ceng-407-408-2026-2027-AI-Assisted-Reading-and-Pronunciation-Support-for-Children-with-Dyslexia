@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   SHOP_DECORATIONS,
   SHOP_FISH,
@@ -7,7 +7,8 @@ import {
   type FishKind,
   type GameState,
 } from '../../data/okuyanus'
-import { CheckIcon, FoodJarIcon, StarIcon } from './Icons'
+import { canAddDecor, canAddFish } from '../../data/aquariumLayout'
+import { FoodJarIcon, StarIcon } from './Icons'
 import { DecorArt, FishSprite } from './MarineArt'
 import { BottomDock, OkuyanusHeader } from './OkuyanusChrome'
 
@@ -18,9 +19,9 @@ interface ShopScreenProps {
   onGoHome: () => void
   onOpenActivities: () => void
   onOpenAquarium: () => void
-  onBuyFish: (fishId: FishKind, price: number) => 'ok' | 'owned' | 'no-stars'
+  onBuyFish: (fishId: FishKind, price: number) => 'ok' | 'full' | 'no-stars'
   onBuyFood: (amount: number, price: number) => 'ok' | 'no-stars'
-  onBuyDecor: (decorId: DecorKind, price: number) => 'ok' | 'owned' | 'no-stars'
+  onBuyDecor: (decorId: DecorKind, price: number) => 'ok' | 'full' | 'no-stars'
 }
 
 export function ShopScreen({
@@ -43,8 +44,17 @@ export function ShopScreen({
   const selectedDecor =
     SHOP_DECORATIONS.find((d) => d.id === selectedDecorId) ?? SHOP_DECORATIONS[0]
 
-  const fishOwned = state.ownedFishIds.includes(selectedFish.id)
-  const decorOwned = state.ownedDecorIds.includes(selectedDecor.id)
+  // "Full" means the selected item no longer fits (big fish run out of room first).
+  const tankFull = useMemo(
+    () => !canAddFish(state.ownedFishIds, selectedFish.id),
+    [state.ownedFishIds, selectedFish.id],
+  )
+  const sandFull = useMemo(
+    () => !canAddDecor(state.ownedDecorIds, selectedDecor.id),
+    [state.ownedDecorIds, selectedDecor.id],
+  )
+  const fishCount = (id: FishKind) => state.ownedFishIds.filter((f) => f === id).length
+  const decorCount = (id: DecorKind) => state.ownedDecorIds.filter((d) => d === id).length
 
   function showToast(msg: string) {
     setToast(msg)
@@ -56,7 +66,7 @@ export function ShopScreen({
   function handleBuyFish() {
     const res = onBuyFish(selectedFish.id, selectedFish.price)
     if (res === 'ok') showToast(`${selectedFish.name} akvaryumuna eklendi!`)
-    else if (res === 'owned') showToast(`${selectedFish.name} zaten akvaryumunda!`)
+    else if (res === 'full') showToast(`Akvaryum dolu! ${selectedFish.name} için yer kalmadı.`)
     else showToast('Yeterli yıldızın yok. Okuma yaparak yıldız kazanabilirsin!')
   }
 
@@ -69,7 +79,7 @@ export function ShopScreen({
   function handleBuyDecor() {
     const res = onBuyDecor(selectedDecor.id, selectedDecor.price)
     if (res === 'ok') showToast(`${selectedDecor.name} akvaryumuna eklendi!`)
-    else if (res === 'owned') showToast(`${selectedDecor.name} zaten sende var!`)
+    else if (res === 'full') showToast(`Kumda yer kalmadı! ${selectedDecor.name} sığmıyor.`)
     else showToast('Yeterli yıldızın yok. Okuma yaparak yıldız kazanabilirsin!')
   }
 
@@ -137,7 +147,7 @@ export function ShopScreen({
             {tab === 'fish' &&
               SHOP_FISH.map((fish) => {
                 const isSelected = fish.id === selectedFish.id
-                const isOwned = state.ownedFishIds.includes(fish.id)
+                const count = fishCount(fish.id)
                 return (
                   <button
                     key={fish.id}
@@ -146,9 +156,9 @@ export function ShopScreen({
                     aria-pressed={isSelected}
                     onClick={() => setSelectedFishId(fish.id)}
                   >
-                    {isOwned && (
-                      <span className="shop-owned-pill" aria-label="Sahipsin">
-                        <CheckIcon className="oku-icon-xs" />
+                    {count > 0 && (
+                      <span className="shop-owned-pill" aria-label={`Akvaryumda ${count} tane`}>
+                        {count}
                       </span>
                     )}
                     <div className="shop-tile-art">
@@ -190,7 +200,7 @@ export function ShopScreen({
             {tab === 'decor' &&
               SHOP_DECORATIONS.map((decor) => {
                 const isSelected = decor.id === selectedDecor.id
-                const isOwned = state.ownedDecorIds.includes(decor.id)
+                const count = decorCount(decor.id)
                 return (
                   <button
                     key={decor.id}
@@ -199,9 +209,9 @@ export function ShopScreen({
                     aria-pressed={isSelected}
                     onClick={() => setSelectedDecorId(decor.id)}
                   >
-                    {isOwned && (
-                      <span className="shop-owned-pill" aria-label="Sahipsin">
-                        <CheckIcon className="oku-icon-xs" />
+                    {count > 0 && (
+                      <span className="shop-owned-pill" aria-label={`Akvaryumda ${count} tane`}>
+                        {count}
                       </span>
                     )}
                     <div className="shop-tile-art">
@@ -228,14 +238,11 @@ export function ShopScreen({
                 <p className="shop-preview-desc">{selectedFish.description}</p>
                 <button
                   type="button"
-                  className={`oku-btn shop-buy-btn ${fishOwned ? 'oku-btn-secondary' : 'oku-btn-primary'}`}
+                  className={`oku-btn shop-buy-btn ${tankFull ? 'oku-btn-secondary' : 'oku-btn-primary'}`}
                   onClick={handleBuyFish}
                 >
-                  {fishOwned ? (
-                    <>
-                      <CheckIcon className="oku-icon-sm" />
-                      <span>Akvaryumda</span>
-                    </>
+                  {tankFull ? (
+                    <span>Akvaryum Dolu</span>
                   ) : (
                     <>
                       <StarIcon className="oku-icon-sm" />
@@ -273,14 +280,11 @@ export function ShopScreen({
                 <p className="shop-preview-desc">{selectedDecor.description}</p>
                 <button
                   type="button"
-                  className={`oku-btn shop-buy-btn ${decorOwned ? 'oku-btn-secondary' : 'oku-btn-primary'}`}
+                  className={`oku-btn shop-buy-btn ${sandFull ? 'oku-btn-secondary' : 'oku-btn-primary'}`}
                   onClick={handleBuyDecor}
                 >
-                  {decorOwned ? (
-                    <>
-                      <CheckIcon className="oku-icon-sm" />
-                      <span>Akvaryumda</span>
-                    </>
+                  {sandFull ? (
+                    <span>Akvaryum Dolu</span>
                   ) : (
                     <>
                       <StarIcon className="oku-icon-sm" />

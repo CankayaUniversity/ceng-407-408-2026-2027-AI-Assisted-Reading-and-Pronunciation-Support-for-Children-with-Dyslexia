@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react'
 import { ActivitiesScreen } from './components/okuyanus/ActivitiesScreen'
 import { AquariumScreen } from './components/okuyanus/AquariumScreen'
+import { MemoryGame } from './components/okuyanus/MemoryGame'
 import { OceanDiveWorld } from './components/okuyanus/OceanDiveWorld'
+import { OddOneOutGame } from './components/okuyanus/OddOneOutGame'
 import { ReadingHubScreen } from './components/okuyanus/ReadingHubScreen'
 import { ShopScreen } from './components/okuyanus/ShopScreen'
+import { SyllableCountGame } from './components/okuyanus/SyllableCountGame'
+import { SyllableGame } from './components/okuyanus/SyllableGame'
+import { SyllableSplitGame } from './components/okuyanus/SyllableSplitGame'
+import { ACTIVITY_REWARD } from './data/activities'
+import { canAddDecor, canAddFish } from './data/aquariumLayout'
 import {
   INITIAL_GAME_STATE,
   type DecorKind,
@@ -57,8 +64,10 @@ export default function App() {
     return true
   }
 
-  function handleBuyFish(fishId: FishKind, price: number): 'ok' | 'owned' | 'no-stars' {
-    if (gameState.ownedFishIds.includes(fishId)) return 'owned'
+  // The same fish or decoration can be bought again; each purchase goes to a
+  // free spot in the aquarium, and the shop says "full" once it no longer fits.
+  function handleBuyFish(fishId: FishKind, price: number): 'ok' | 'full' | 'no-stars' {
+    if (!canAddFish(gameState.ownedFishIds, fishId)) return 'full'
     if (gameState.stars < price) return 'no-stars'
     setGameState((prev) => ({
       ...prev,
@@ -78,8 +87,8 @@ export default function App() {
     return 'ok'
   }
 
-  function handleBuyDecor(decorId: DecorKind, price: number): 'ok' | 'owned' | 'no-stars' {
-    if (gameState.ownedDecorIds.includes(decorId)) return 'owned'
+  function handleBuyDecor(decorId: DecorKind, price: number): 'ok' | 'full' | 'no-stars' {
+    if (!canAddDecor(gameState.ownedDecorIds, decorId)) return 'full'
     if (gameState.stars < price) return 'no-stars'
     setGameState((prev) => ({
       ...prev,
@@ -119,6 +128,17 @@ export default function App() {
     return { stars: rewardStars, food: rewardFood, streakIncreased }
   }
 
+  /** Stars + food for a finished mini activity (or each syllable word). */
+  function handleActivityReward() {
+    const reward = { ...ACTIVITY_REWARD }
+    setGameState((prev) => ({
+      ...prev,
+      stars: prev.stars + reward.stars,
+      food: prev.food + reward.food,
+    }))
+    return reward
+  }
+
   function openReading(from: 'activities' | 'daily') {
     setReadingReturnTarget(from)
     setRoute('reading')
@@ -140,13 +160,77 @@ export default function App() {
     )
   }
 
-  if (route === 'activities') {
+  if (route === 'activities' || route === 'attention' || route === 'word-games') {
     return (
       <ActivitiesScreen
         state={gameState}
-        onBack={() => setRoute('daily')}
+        view={route === 'attention' ? 'attention' : route === 'word-games' ? 'word' : 'main'}
+        onBack={() => setRoute(route === 'activities' ? 'daily' : 'activities')}
+        onGoHome={() => setRoute('daily')}
         onOpenAquarium={() => setRoute('aquarium')}
         onOpenReading={() => openReading('activities')}
+        onOpenAttention={() => setRoute('attention')}
+        onOpenWord={() => setRoute('word-games')}
+        onOpenSyllables={() => setRoute('syllables')}
+        onOpenSyllableCount={() => setRoute('syllable-count')}
+        onOpenSyllableSplit={() => setRoute('syllable-split')}
+        onOpenMemory={() => setRoute('memory')}
+        onOpenOddOne={() => setRoute('odd-one')}
+      />
+    )
+  }
+
+  if (route === 'memory') {
+    return (
+      <MemoryGame
+        state={gameState}
+        onBack={() => setRoute('attention')}
+        onHome={() => setRoute('daily')}
+        onReward={handleActivityReward}
+      />
+    )
+  }
+
+  if (route === 'odd-one') {
+    return (
+      <OddOneOutGame
+        state={gameState}
+        onBack={() => setRoute('attention')}
+        onHome={() => setRoute('daily')}
+        onReward={handleActivityReward}
+      />
+    )
+  }
+
+  if (route === 'syllables') {
+    return (
+      <SyllableGame
+        state={gameState}
+        onBack={() => setRoute('word-games')}
+        onHome={() => setRoute('daily')}
+        onReward={handleActivityReward}
+      />
+    )
+  }
+
+  if (route === 'syllable-count') {
+    return (
+      <SyllableCountGame
+        state={gameState}
+        onBack={() => setRoute('word-games')}
+        onHome={() => setRoute('daily')}
+        onReward={handleActivityReward}
+      />
+    )
+  }
+
+  if (route === 'syllable-split') {
+    return (
+      <SyllableSplitGame
+        state={gameState}
+        onBack={() => setRoute('word-games')}
+        onHome={() => setRoute('daily')}
+        onReward={handleActivityReward}
       />
     )
   }

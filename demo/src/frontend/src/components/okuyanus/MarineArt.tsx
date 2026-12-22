@@ -1,3 +1,4 @@
+import type { SeaPicture } from '../../data/activities'
 import type { DecorKind, FishKind } from '../../data/okuyanus'
 
 /**
@@ -457,6 +458,118 @@ export function BrainArt({ className }: { className?: string }) {
       </defs>
     </svg>
   )
+}
+
+/** Two tilted memory cards: one face-down, one showing a fish (Dikkat: Hafıza Kartları). */
+export function MemoryCardsArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 96" fill="none" className={className} aria-hidden="true">
+      {/* Face-down card */}
+      <g transform="rotate(-12 40 50)">
+        <rect x="16" y="16" width="48" height="66" rx="10" fill="#2F86D4" stroke="#18345E" strokeWidth="3.2" />
+        <rect x="23" y="23" width="34" height="52" rx="6" stroke="#A5E5FF" strokeWidth="2.4" strokeDasharray="5 4" />
+        <path d="M40 38c-7 0-11 6-11 12h22c0-6-4-12-11-12Z" fill="#FFF8EC" />
+        <path d="M33 50l2-9M40 50v-11M47 50l-2-9" stroke="#2F86D4" strokeWidth="1.8" strokeLinecap="round" />
+      </g>
+      {/* Face-up card */}
+      <g transform="rotate(10 80 50)">
+        <rect x="56" y="14" width="48" height="66" rx="10" fill="#FFF8EC" stroke="#18345E" strokeWidth="3.2" />
+        <path d="M68 48l-6-6v12l6-6Z" fill="#FF6B2B" stroke="#18345E" strokeWidth="2" strokeLinejoin="round" />
+        <ellipse cx="82" cy="48" rx="15" ry="10" fill="#FF7733" stroke="#18345E" strokeWidth="2.4" />
+        <path d="M76 39c-2 6-2 12 0 18" stroke="#FFF9F0" strokeWidth="3.4" strokeLinecap="round" />
+        <circle cx="90" cy="46" r="2.2" fill="#18345E" />
+      </g>
+    </svg>
+  )
+}
+
+/** Golden magnifying glass over letters (Dikkat: Farklı Olanı Bul). */
+export function MagnifierArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 96" fill="none" className={className} aria-hidden="true">
+      <path d="M77 63l22 22" stroke="#18345E" strokeWidth="13" strokeLinecap="round" />
+      <path d="M77 63l22 22" stroke="#E8845B" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="56" cy="42" r="30" fill="#E9F8FF" stroke="#18345E" strokeWidth="3.4" />
+      <circle cx="56" cy="42" r="24" stroke="#F6C445" strokeWidth="5" />
+      <text x="45" y="51" textAnchor="middle" fill="#1E5EA8" fontSize="24" fontWeight="700" fontFamily="Lexend, sans-serif">
+        b
+      </text>
+      <text x="67" y="51" textAnchor="middle" fill="#C94B77" fontSize="24" fontWeight="700" fontFamily="Lexend, sans-serif">
+        d
+      </text>
+      <path d="M38 26c4-5 10-7 16-7" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** Two syllable blocks snapping together (Kelime: Heceleri Birleştir). */
+export function SyllableBlocksArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 96" fill="none" className={className} aria-hidden="true">
+      <rect x="10" y="30" width="48" height="40" rx="10" fill="#FFF8EC" stroke="#2E8B66" strokeWidth="3.5" />
+      <text x="34" y="57" textAnchor="middle" fill="#23705A" fontSize="20" fontWeight="700" fontFamily="Lexend, sans-serif">
+        ba
+      </text>
+      <rect x="62" y="30" width="50" height="40" rx="10" fill="#FFF8EC" stroke="#2457A6" strokeWidth="3.5" />
+      <text x="87" y="57" textAnchor="middle" fill="#2457A6" fontSize="20" fontWeight="700" fontFamily="Lexend, sans-serif">
+        lık
+      </text>
+      <path d="M48 18c8-8 20-8 28 0" stroke="#F6C445" strokeWidth="4" strokeLinecap="round" />
+      <path d="M72 12l4 6-7 2" stroke="#F6C445" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M30 80h62" stroke="#A5E5FF" strokeWidth="4" strokeLinecap="round" strokeDasharray="2 8" />
+    </svg>
+  )
+}
+
+/** Sound waves with counting dots (Kelime: Hece Sayma). */
+export function SyllableCountArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 96" fill="none" className={className} aria-hidden="true">
+      <path d="M14 38h14l18-14v48L28 58H14V38Z" fill="#FF9240" stroke="#18345E" strokeWidth="3.2" strokeLinejoin="round" />
+      <path d="M56 36c5 7 5 17 0 24M66 28c10 12 10 28 0 40" stroke="#3FAAE3" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="86" cy="30" r="9" fill="#23705A" />
+      <circle cx="104" cy="48" r="9" fill="#2457A6" />
+      <circle cx="86" cy="66" r="9" fill="#7A3E9D" />
+      <text x="86" y="35" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="700" fontFamily="Lexend, sans-serif">1</text>
+      <text x="104" y="53" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="700" fontFamily="Lexend, sans-serif">2</text>
+      <text x="86" y="71" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="700" fontFamily="Lexend, sans-serif">3</text>
+    </svg>
+  )
+}
+
+/** A word card cut into syllables by a dashed line (Kelime: Heceleri Ayır). */
+export function SyllableSplitArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 96" fill="none" className={className} aria-hidden="true">
+      <rect x="8" y="26" width="104" height="46" rx="12" fill="#FFF8EC" stroke="#18345E" strokeWidth="3.2" />
+      <text x="35" y="56" textAnchor="middle" fill="#23705A" fontSize="20" fontWeight="700" fontFamily="Lexend, sans-serif">
+        yu
+      </text>
+      <text x="82" y="56" textAnchor="middle" fill="#2457A6" fontSize="20" fontWeight="700" fontFamily="Lexend, sans-serif">
+        nus
+      </text>
+      <path d="M58 14v68" stroke="#E8845B" strokeWidth="4" strokeLinecap="round" strokeDasharray="6 6" />
+      <circle cx="58" cy="12" r="6" fill="#F6C445" stroke="#18345E" strokeWidth="2.4" />
+    </svg>
+  )
+}
+
+/** Picture of a sea word, reusing the existing creature drawings. */
+export function SeaPictureArt({ picture, className }: { picture: SeaPicture; className?: string }) {
+  switch (picture) {
+    case 'fish':
+      return <FishSprite kind="clownfish" className={className} />
+    case 'turtle':
+      return <TurtleArt className={className} />
+    case 'jellyfish':
+      return <JellyfishArt className={className} />
+    case 'whale':
+      return <WhaleArt className={className} />
+    case 'clam':
+      return <PearlClamArt className={className} />
+    case 'seahorse':
+      return <FishSprite kind="seahorse" className={className} />
+  }
 }
 
 /** Crisp SVG decoration icons for Shop & Aquarium. */

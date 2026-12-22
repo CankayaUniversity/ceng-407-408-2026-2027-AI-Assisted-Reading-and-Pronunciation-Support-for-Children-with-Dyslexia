@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { GameState } from '../../data/okuyanus'
 import { CheckIcon, ChevronDownIcon, LockIcon, PlayIcon } from './Icons'
 import {
@@ -287,11 +288,14 @@ export function OceanDiveWorld({
             brandTitle="Yüzeye çık"
           />
 
-          {toast && (
-            <div className="oku-toast" role="status" aria-live="polite">
-              {toast}
-            </div>
-          )}
+          {/* Portal: the track's transform would otherwise pin this fixed toast to the track. */}
+          {toast &&
+            createPortal(
+              <div className="oku-toast" role="status" aria-live="polite">
+                {toast}
+              </div>,
+              document.body,
+            )}
 
           {/* Curved Daily Path & 4 Islands */}
           <div className="daily-map-stage">

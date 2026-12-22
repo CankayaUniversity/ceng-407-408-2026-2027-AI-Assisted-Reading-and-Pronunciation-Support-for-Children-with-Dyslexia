@@ -5,6 +5,13 @@ export type OkuyanusRoute =
   | 'aquarium'
   | 'shop'
   | 'reading'
+  | 'attention'
+  | 'memory'
+  | 'odd-one'
+  | 'syllables'
+  | 'word-games'
+  | 'syllable-count'
+  | 'syllable-split'
 
 export type FishKind =
   | 'clownfish'

@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom'
+
 interface InfoModalProps {
   title: string
   description: string
@@ -6,8 +8,13 @@ interface InfoModalProps {
   onClose: () => void
 }
 
+/**
+ * Rendered into <body> through a portal: a transformed ancestor (the daily
+ * ocean track) would otherwise turn position: fixed into "fixed to that
+ * ancestor" and push the dialog off-centre.
+ */
 export function InfoModal({ title, description, ctaLabel, onCta, onClose }: InfoModalProps) {
-  return (
+  return createPortal(
     <div
       className="oku-modal-backdrop"
       role="dialog"
@@ -49,6 +56,7 @@ export function InfoModal({ title, description, ctaLabel, onCta, onClose }: Info
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

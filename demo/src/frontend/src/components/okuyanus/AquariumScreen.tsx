@@ -1,5 +1,12 @@
-import { useState } from 'react'
-import { SHOP_FISH, type GameState } from '../../data/okuyanus'
+import { useLayoutEffect, useRef, useState } from 'react'
+import {
+  decorWidth,
+  fishSize,
+  placePurchasedDecor,
+  placePurchasedFish,
+  rememberTankSize,
+} from '../../data/aquariumLayout'
+import { SHOP_FISH, type FishItem, type GameState } from '../../data/okuyanus'
 import { FoodJarIcon, PlayIcon, ShopNavIcon } from './Icons'
 import {
   CoralTubesArt,
@@ -35,7 +42,12 @@ export function AquariumScreen({
   onFeedFish,
 }: AquariumScreenProps) {
   const [toast, setToast] = useState<string | null>(null)
-  const [activeFishId, setActiveFishId] = useState<string | null>(null)
+  const [activeFish, setActiveFish] = useState<{
+    key: string
+    fish: FishItem
+    left: number
+    top: number
+  } | null>(null)
   const [bursts, setBursts] = useState<number[]>([])
 
   function showToast(msg: string) {
@@ -59,7 +71,45 @@ export function AquariumScreen({
     }, 1800)
   }
 
-  const activeFish = SHOP_FISH.find((f) => f.id === activeFishId) ?? null
+  /** Show a fish's greeting bubble for 3 s. */
+  function greet(key: string, fish: FishItem, left: number, top: number) {
+    setActiveFish({ key, fish, left, top })
+    window.setTimeout(() => {
+      setActiveFish((curr) => (curr?.key === key ? null : curr))
+    }, 3000)
+  }
+
+  // Measure the water so purchased items can be placed in real pixels.
+  const waterRef = useRef<HTMLDivElement>(null)
+  const [tankSize, setTankSize] = useState<{ w: number; h: number } | null>(null)
+  useLayoutEffect(() => {
+    const el = waterRef.current
+    if (!el) return
+    const measure = () => {
+      setTankSize({ w: el.clientWidth, h: el.clientHeight })
+      rememberTankSize(el.clientWidth, el.clientHeight)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  // Purchased fish and decorations, spread over free spots with room around
+  // them; the starter fish and props never move. An item that does not fit
+  // (null spot) is skipped; the shop never sells one in that case.
+  const fishKinds = state.ownedFishIds
+  const fishSpots = tankSize ? placePurchasedFish(fishKinds, tankSize.w, tankSize.h) : []
+  const boughtFish = fishSpots.flatMap((spot, i) => {
+    const fish = SHOP_FISH.find((f) => f.id === fishKinds[i])
+    return fish && spot ? [{ key: `bought-${i}`, fish, spot }] : []
+  })
+  const decorKinds = state.ownedDecorIds
+  const decorSpots = tankSize ? placePurchasedDecor(decorKinds, tankSize.w) : []
+  const boughtDecor = decorSpots.flatMap((spot, i) =>
+    spot ? [{ key: `decor-${i}`, id: decorKinds[i], spot }] : [],
+  )
+  const toPct = (px: number, total: number) => (tankSize ? (px / total) * 100 : 0)
 
   return (
     <div className="oku-screen oku-cabin-bg">
@@ -100,7 +150,7 @@ export function AquariumScreen({
 
           {/* Center Glass Aquarium Tank */}
           <section className="aqua-tank-frame" aria-label="Akvaryum">
-            <div className="aqua-tank-water">
+            <div className="aqua-tank-water" ref={waterRef}>
               <div className="aqua-tank-rays" aria-hidden="true" />
               <div className="aqua-tank-surface" aria-hidden="true" />
 
@@ -111,12 +161,7 @@ export function AquariumScreen({
                   type="button"
                   className="tank-fish-btn"
                   aria-label={fish.name}
-                  onClick={() => {
-                    setActiveFishId(fish.id)
-                    window.setTimeout(() => {
-                      setActiveFishId((curr) => (curr === fish.id ? null : curr))
-                    }, 3000)
-                  }}
+                  onClick={() => greet(fish.id, fish, fish.tankPos.left, fish.tankPos.top)}
                   style={{
                     left: `${fish.tankPos.left}%`,
                     top: `${fish.tankPos.top}%`,
@@ -128,16 +173,37 @@ export function AquariumScreen({
                 </button>
               ))}
 
+              {/* Purchased fish: farthest free spot, never over the starter fish */}
+              {boughtFish.map(({ key, fish, spot }) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="tank-fish-btn tank-fish-new"
+                  aria-label={fish.name}
+                  onClick={() =>
+                    greet(key, fish, toPct(spot.left, tankSize?.w ?? 1), toPct(spot.top, tankSize?.h ?? 1))
+                  }
+                  style={{
+                    left: `${spot.left}px`,
+                    top: `${spot.top}px`,
+                    width: `${fishSize(fish.id)}px`,
+                    animationDelay: `0s, ${0.6 + spot.floatDelay}s`,
+                  }}
+                >
+                  <FishSprite kind={fish.id} className="tank-fish-svg" />
+                </button>
+              ))}
+
               {/* Fish tap greeting bubble */}
               {activeFish && (
                 <div
                   className="tank-speech"
                   style={{
-                    left: `${Math.min(72, Math.max(28, activeFish.tankPos.left + 6))}%`,
-                    top: `${Math.max(16, activeFish.tankPos.top - 10)}%`,
+                    left: `${Math.min(72, Math.max(28, activeFish.left + 6))}%`,
+                    top: `${Math.max(16, activeFish.top - 10)}%`,
                   }}
                 >
-                  <strong>{activeFish.name}:</strong> {activeFish.greeting}
+                  <strong>{activeFish.fish.name}:</strong> {activeFish.fish.greeting}
                 </div>
               )}
 
@@ -169,6 +235,20 @@ export function AquariumScreen({
                 <PearlClamArt className="tank-prop tank-prop-clam" />
                 <DecorArt kind="starfish" className="tank-prop tank-prop-star" />
                 <TreasureChestArt className="tank-prop tank-prop-chest" />
+                {/* Purchased decorations stay inside the sand strip */}
+                {boughtDecor.map(({ key, id, spot }) => (
+                  <span
+                    key={key}
+                    className="tank-prop tank-prop-new"
+                    style={{
+                      left: `${spot.left}px`,
+                      bottom: `${spot.bottom}px`,
+                      width: `${decorWidth(id)}px`,
+                    }}
+                  >
+                    <DecorArt kind={id} className="tank-prop-new-svg" />
+                  </span>
+                ))}
               </div>
             </div>
           </section>
