@@ -1,11 +1,4 @@
-"""Speech recognition with faster-whisper.
-
-The goal is to hear what the child actually said, not what they meant to
-say. So the target text is never passed to the model (no initial_prompt,
-no hotwords), decoding is greedy-deterministic (temperature=0), and the
-model is not conditioned on previous text. Otherwise Whisper tends to
-"fix" mispronounced words and hide reading errors.
-"""
+"""Azure Speech recognition; target text is never sent to the recognizer."""
 
 from __future__ import annotations
 
@@ -14,7 +7,6 @@ from dataclasses import dataclass, field
 
 from .text_utils import normalize_text
 
-DEFAULT_MODEL_SIZE = os.getenv("WHISPER_MODEL", "small")
 
 # Whisper was trained on subtitled video and, on silence or noise, often
 # "hears" subtitle credits or YouTube outros. These phrases are never in
@@ -53,55 +45,84 @@ class Transcription:
     words: list[SpokenWord] = field(default_factory=list)
 
 
-class WhisperTranscriber:
-    """Loads the Whisper model once and transcribes Turkish audio files."""
+class AzureTranscriber:
+    """Unprompted Turkish recognition using Azure lexical output."""
 
-    def __init__(
-        self,
-        model_size: str = DEFAULT_MODEL_SIZE,
-        device: str = "cpu",
-        compute_type: str = "int8",
-    ) -> None:
-        from faster_whisper import WhisperModel  # heavy import, keep it lazy
-
-        self.model_size = model_size
-        try:
-            # Prefer the local cache: startup then works offline (e.g. on demo day)
-            # and does not fail when the network to Hugging Face is flaky.
-            self._model = WhisperModel(
-                model_size, device=device, compute_type=compute_type, local_files_only=True
-            )
-        except Exception:
-            # Not cached yet: download it once (~480 MB for "small").
-            self._model = WhisperModel(model_size, device=device, compute_type=compute_type)
+    def __init__(self) -> None:
+        from dotenv import load_dotenv
+        from pathlib import Path
+        import azure.cognitiveservices.speech as speechsdk
+        load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+        self.sdk = speechsdk
+        key = os.environ.get("AZURE_SPEECH_KEY")
+        region = os.environ.get("AZURE_SPEECH_REGION", "northeurope")
+        if not key:
+            raise RuntimeError("AZURE_SPEECH_KEY missing")
+        self.config = speechsdk.SpeechConfig(subscription=key, region=region)
+        self.config.speech_recognition_language = "tr-TR"
+        self.config.output_format = speechsdk.OutputFormat.Detailed
+        self.config.request_word_level_timestamps()
+        self.config.set_profanity(speechsdk.ProfanityOption.Raw)
 
     def transcribe(self, audio_path: str) -> Transcription:
-        segments, _info = self._model.transcribe(
-            audio_path,
-            language="tr",
-            task="transcribe",
-            temperature=0,
-            word_timestamps=True,
-            initial_prompt=None,
-            condition_on_previous_text=False,
-            beam_size=5,
-            # VAD stays off: it can cut short, quiet words of hesitant readers.
-            vad_filter=False,
-        )
+        import av
+        import json
+        import threading
+        sdk = self.sdk
+        # Decode browser formats to raw 16 kHz mono PCM, without external ffmpeg.
+        pcm = bytearray()
+        with av.open(audio_path) as source:
+            resampler = av.AudioResampler(format="s16", layout="mono", rate=16000)
+            for frame in source.decode(audio=0):
+                for out in resampler.resample(frame):
+                    pcm.extend(out.to_ndarray().tobytes())
+            for out in resampler.resample(None):
+                pcm.extend(out.to_ndarray().tobytes())
+        if not pcm:
+            return Transcription(text="")
+        stream = sdk.audio.PushAudioInputStream(stream_format=sdk.audio.AudioStreamFormat(samples_per_second=16000, bits_per_sample=16, channels=1))
+        recognizer = sdk.SpeechRecognizer(speech_config=self.config, audio_config=sdk.audio.AudioConfig(stream=stream))
+        done = threading.Event()
+        texts, words, errors = [], [], []
 
-        texts: list[str] = []
-        words: list[SpokenWord] = []
-        for segment in segments:  # generator: decoding happens here
-            if is_hallucination(segment.text):
-                continue
-            texts.append(segment.text.strip())
-            for w in segment.words or []:
-                words.append(
-                    SpokenWord(
-                        word=w.word.strip(),
-                        start=round(w.start, 2),
-                        end=round(w.end, 2),
-                        probability=round(w.probability, 3),
-                    )
-                )
-        return Transcription(text=" ".join(t for t in texts if t), words=words)
+        def recognized(evt):
+            if evt.result.reason != sdk.ResultReason.RecognizedSpeech:
+                return
+            try:
+                data = json.loads(evt.result.json)
+                best = (data.get("NBest") or [{}])[0]
+                lexical = best.get("Lexical")
+                if lexical is None:
+                    raise RuntimeError("Azure lexical result missing")
+                texts.append(lexical)
+                for w in best.get("Words", []):
+                    start = w.get("Offset", 0) / 10_000_000
+                    end = start + w.get("Duration", 0) / 10_000_000
+                    words.append(SpokenWord(w["Word"], start, end, float(w.get("Confidence", best.get("Confidence", 0)))))
+            except Exception as exc:
+                errors.append(exc)
+                done.set()
+
+        def canceled(evt):
+            if evt.reason == sdk.CancellationReason.Error:
+                errors.append(RuntimeError("Azure speech recognition canceled"))
+            done.set()
+
+        recognizer.recognized.connect(recognized)
+        recognizer.canceled.connect(canceled)
+        recognizer.session_stopped.connect(lambda evt: done.set())
+        closed = False
+        try:
+            recognizer.start_continuous_recognition_async().get()
+            stream.write(bytes(pcm))
+            stream.close()
+            closed = True
+            if not done.wait(max(30, len(pcm) / 32000 + 30)):
+                raise TimeoutError("Azure speech recognition timed out")
+        finally:
+            if not closed:
+                stream.close()
+            recognizer.stop_continuous_recognition_async().get()
+        if errors:
+            raise errors[0]
+        return Transcription(text=" ".join(texts), words=words)

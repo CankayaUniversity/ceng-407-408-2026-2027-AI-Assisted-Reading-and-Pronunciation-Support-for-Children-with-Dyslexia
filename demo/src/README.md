@@ -1,10 +1,10 @@
 # Okuma Dostum – Proof-of-Concept Demo
 
-Çocuk ekrandaki metni sesli okur → sistem okumayı yazıya çevirir (Whisper) → hedef metinle kelime kelime karşılaştırır → sonuçları renkli gösterir.
+Çocuk ekrandaki metni sesli okur → sistem okumayı yazıya çevirir (Azure Speech) → hedef metinle kelime kelime karşılaştırır → sonuçları renkli gösterir.
 
 ```
 src/
-├── backend/        FastAPI + faster-whisper (Python 3.11+)
+├── backend/        FastAPI + Azure Speech (Python 3.11+)
 ├── frontend/       Vite + React + TypeScript
 └── ornek-sesler/   Yerel test kayıtları (repoya girmez)
 ```
@@ -39,7 +39,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-İlk açılışta Whisper `small` modeli (~480 MB) indirilir. Bu birkaç dakika sürebilir. Sonraki açılışlarda model önbellekten yüklenir.
+Azure Speech internet bağlantısı gerektirir. Backend `.env` dosyasındaki `AZURE_SPEECH_KEY` ve `AZURE_SPEECH_REGION` değerlerini kullanır. Anahtarı paylaşmayın veya GitHub’a yüklemeyin.
 
 ### Kontrol
 
@@ -52,7 +52,7 @@ uvicorn app.main:app --reload --port 8000
 pytest -v
 ```
 
-Testler Whisper'ı mock'lar, bu yüzden model indirmeden saniyeler içinde biter.
+Testler konuşma tanımayı mock’lar, bu yüzden model indirmeden saniyeler içinde biter.
 
 ### Sunucusuz hızlı deneme
 
@@ -64,7 +64,8 @@ python dene.py ../ornek-sesler/kayit.wav "Kedi dolabın üstüne çıktı."
 
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
-| `WHISPER_MODEL` | `small` | Hızlı geliştirme için `tiny` veya `base` |
+| `AZURE_SPEECH_KEY` | — | Azure Speech anahtarı |
+| `AZURE_SPEECH_REGION` | `northeurope` | Azure kaynak bölgesi |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Virgülle ayrılmış izinli adresler |
 
 ### API özeti
@@ -157,6 +158,6 @@ Tarayıcıda `http://localhost:5173` adresini açın. Mikrofon izni yalnızca `l
 
 ### Nasıl çalışıyor?
 
-Mikrofon okuma boyunca açık kalır. Tarayıcı ses seviyesine bakarak konuşma parçalarını ayırır (VAD). Her parça 16 kHz WAV olarak `POST /api/check` ucuna, sıradaki 12 kelimeyle birlikte gönderilir. Backend parçayı Whisper ile yazıya döker ve bu kelimelerle hizalar. Ses kayıtları yalnızca bellekte tutulur.
+Mikrofon okuma boyunca açık kalır. Tarayıcı ses seviyesine bakarak konuşma parçalarını ayırır (VAD). Her parça 16 kHz WAV olarak `POST /api/check` ucuna, sıradaki 12 kelimeyle birlikte gönderilir. Backend parçayı Azure Speech ile yazıya döker ve bu kelimelerle hizalar. Ses kayıtları yalnızca bellekte tutulur.
 
-**PoC kısıtı:** Yerel Whisper (CPU) ile her parçanın kontrolü yaklaşık 1–2 saniye sürer. Raporun hedeflediği 500 ms'nin altındaki tepki süresi (NFR-07) bu demoda karşılanmıyor.
+**PoC kısıtı:** Azure gecikmesi ağ bağlantısına bağlıdır; gerçek sesle doğruluk ve gecikme test edilmelidir. Ses tanıma için kayıt Azure’a gönderilir.

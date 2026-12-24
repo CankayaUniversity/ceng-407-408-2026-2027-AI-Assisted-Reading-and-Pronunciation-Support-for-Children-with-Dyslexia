@@ -1,7 +1,7 @@
 """FastAPI entry point for the Okuma Dostum demo.
 
 Privacy (KVKK): uploaded recordings are written to a temporary file only
-for as long as Whisper needs it and are deleted in a ``finally`` block.
+for as long as recognition needs it and are deleted in a ``finally`` block.
 Audio is never stored permanently or logged.
 """
 
@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from .alignment import DEFAULT_THRESHOLD, align, align_segment
-from .asr import DEFAULT_MODEL_SIZE, Transcription, WhisperTranscriber
+from .asr import Transcription, AzureTranscriber
 from .syllabifier import syllabify
 from .text_utils import tokenize
 
@@ -58,9 +58,9 @@ class Transcriber(Protocol):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Loading Whisper model '%s'...", DEFAULT_MODEL_SIZE)
-    app.state.transcriber = WhisperTranscriber()
-    logger.info("Whisper model '%s' ready.", app.state.transcriber.model_size)
+    logger.info("Initializing Azure Speech...")
+    app.state.transcriber = AzureTranscriber()
+    logger.info("Azure Speech configured.")
     yield
 
 
@@ -100,7 +100,7 @@ def health() -> dict:
 def _transcribe_upload(audio: UploadFile, transcriber: Transcriber) -> Transcription:
     """Validate an uploaded recording and transcribe it.
 
-    The audio only exists in a temporary file while Whisper reads it; the
+    The audio only exists in a temporary file while recognition reads it; the
     file is removed in ``finally`` whatever happens (KVKK).
     """
     content_type = _base_content_type(audio.content_type)

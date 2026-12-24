@@ -2,7 +2,7 @@
 
 Usage:
     python dene.py path/to/recording.wav "Kedi dolabın üstüne çıktı."
-    python dene.py kayit.webm "Kedi dolabın üstüne çıktı." --threshold 85 --model tiny
+    python dene.py kayit.webm "Kedi dolabın üstüne çıktı." --threshold 85
 
 The audio file is only read, never copied or modified.
 """
@@ -15,7 +15,7 @@ import sys
 import time
 
 from app.alignment import DEFAULT_THRESHOLD, align
-from app.asr import DEFAULT_MODEL_SIZE, WhisperTranscriber
+from app.asr import AzureTranscriber
 
 
 def main() -> None:
@@ -26,11 +26,10 @@ def main() -> None:
     parser.add_argument("audio", help="Path to a webm/wav recording")
     parser.add_argument("target_text", help="Text that should have been read")
     parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD)
-    parser.add_argument("--model", default=DEFAULT_MODEL_SIZE, help="Whisper model size")
     args = parser.parse_args()
 
     started = time.perf_counter()
-    transcriber = WhisperTranscriber(model_size=args.model)
+    transcriber = AzureTranscriber()
     loaded = time.perf_counter()
     transcription = transcriber.transcribe(args.audio)
     done = time.perf_counter()
